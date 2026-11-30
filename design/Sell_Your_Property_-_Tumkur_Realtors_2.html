@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_tab" name="shell-type"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Syne:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-variant": "#e4e2df",
+            "secondary-container": "#fc8127",
+            "primary-container": "#1a1c20",
+            "background": "#fbf9f6",
+            "inverse-primary": "#c6c6cc",
+            "surface-bright": "#fbf9f6",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#e74680",
+            "surface": "#fbf9f6",
+            "secondary": "#994600",
+            "inverse-surface": "#30312f",
+            "on-primary-fixed-variant": "#45474b",
+            "on-primary-fixed": "#1a1c20",
+            "on-tertiary-fixed": "#3f001a",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#eae8e5",
+            "secondary-fixed": "#ffdbc9",
+            "on-secondary-container": "#602a00",
+            "surface-tint": "#5d5e63",
+            "on-tertiary-fixed-variant": "#8f0043",
+            "primary-fixed": "#e2e2e8",
+            "inverse-on-surface": "#f2f0ed",
+            "on-background": "#1b1c1a",
+            "outline": "#76777b",
+            "on-primary": "#ffffff",
+            "tertiary": "#000000",
+            "surface-container-highest": "#e4e2df",
+            "on-secondary-fixed-variant": "#753400",
+            "surface-container": "#efeeeb",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#000000",
+            "outline-variant": "#c6c6cb",
+            "on-secondary-fixed": "#321200",
+            "tertiary-container": "#3f001a",
+            "tertiary-fixed-dim": "#ffb1c4",
+            "tertiary-fixed": "#ffd9e0",
+            "on-surface-variant": "#45474b",
+            "primary-fixed-dim": "#c6c6cc",
+            "surface-dim": "#dbdad7",
+            "on-surface": "#1b1c1a",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#828489",
+            "secondary-fixed-dim": "#ffb68b",
+            "surface-container-low": "#f5f3f0",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "space-lg": "1.75rem",
+            "margin": "4rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin-mobile": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "3rem",
+            "gutter-mobile": "1rem"
+          },
+          fontFamily: {
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Syne"],
+            "headline-md": ["Syne"],
+            "label-caps": ["Outfit"],
+            "headline-lg": ["Syne"],
+            "headline-sm": ["Syne"],
+            "label-md": ["Outfit"],
+            "headline-xl-mobile": ["Syne"],
+            "headline-xl": ["Syne"]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100vw; margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<!-- Sticky Header -->
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface/90 backdrop-blur-xl border-b border-surface-container-high">
+<div class="h-16 px-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button aria-label="Navigation Menu" class="w-10 h-10 flex items-center justify-center text-on-surface hover:text-secondary transition-colors">
+<span class="material-symbols-outlined text-[24px]">menu</span>
+</button>
+<div class="flex items-center gap-2">
+<img alt="Tumkur Realtors" class="w-8 h-8 rounded object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEqlFSLrSFBLhUQzqSakj5sz2j11jtIS-zd4XLiIotmHwsyXnvVLFSkMOoGmtCX6-EY3yxiOGeliZaZmpDhPO0TeGmVq_U_HYFg3H51z__jfDxVXPTiqGFGAHAWCXp9QR6m-LeRBDAx23nRn7BPNp-feDI5vPMGkAM_CX3cSUMy3PcgXR19z1QP1BE8d6RBev4s4an28EWChIDid139vfCPSFB8YvyIZGfkc34OVNx6UO3xcMcs3gH"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-base uppercase tracking-wider text-primary font-bold leading-none">TUMKUR</span>
+<span class="font-label-caps text-[10px] tracking-[0.2em] text-secondary uppercase font-semibold leading-tight">REALTORS</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<a class="h-10 px-3 flex items-center gap-1.5 bg-[#25D366]/10 text-[#128C7E] hover:bg-[#25D366]/20 rounded transition-all text-xs font-semibold" href="https://wa.me/917204711699" target="_blank">
+<span class="material-symbols-outlined text-[17px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<a class="w-10 h-10 flex items-center justify-center bg-primary hover:bg-surface-tint text-on-primary rounded transition-all shadow-sm" href="tel:+917204711699" title="Call Senior Consultant">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</a>
+</div>
+</div>
+</header>
+<!-- Main Scrollable Area -->
+<main class="flex-1 flex flex-col relative w-full pt-16 pb-28 bg-surface">
+<div class="flex flex-col w-full">
+<!-- Editorial Hero Header -->
+<section class="px-5 pt-7 pb-4 flex flex-col gap-4">
+<!-- Badge -->
+<div class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full w-fit border border-surface-container-high">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-caps text-[11px] text-secondary font-bold uppercase tracking-widest">Seller Advisory Desk</span>
+</div>
+<!-- Headline & Editorial Intro -->
+<div class="flex flex-col gap-2">
+<h1 class="font-headline-xl-mobile text-3xl font-bold text-on-surface tracking-tight leading-[1.15]">
+            Confidential &amp; Verified <br/>
+<span class="text-secondary italic">Property Advisory</span>
+</h1>
+<p class="font-body-md text-sm text-on-surface-variant leading-relaxed">
+            Tumakuru's premier discreet disposal channel for farmland, residential plots, and industrial land. We bypass speculative middlemen to connect you directly with 500+ private HNI and institutional buyers.
+          </p>
+</div>
+<!-- Brand Motto & Kannada Trust Banner -->
+<div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-high shadow-sm flex items-start gap-3.5">
+<img alt="Tumkur Realtors Emblem" class="w-11 h-11 rounded-lg object-cover shrink-0 shadow-sm border border-surface-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEqlFSLrSFBLhUQzqSakj5sz2j11jtIS-zd4XLiIotmHwsyXnvVLFSkMOoGmtCX6-EY3yxiOGeliZaZmpDhPO0TeGmVq_U_HYFg3H51z__jfDxVXPTiqGFGAHAWCXp9QR6m-LeRBDAx23nRn7BPNp-feDI5vPMGkAM_CX3cSUMy3PcgXR19z1QP1BE8d6RBev4s4an28EWChIDid139vfCPSFB8YvyIZGfkc34OVNx6UO3xcMcs3gH"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+<span class="font-label-caps text-[11px] uppercase tracking-wider text-secondary font-bold">Tumkur Realtors Guarantee</span>
+</div>
+<p class="font-headline-sm text-[16px] font-bold text-on-surface leading-snug mt-0.5">
+              ನಿಮ್ಮ ಕನಸಿನ ಆಸ್ತಿ, ನಮ್ಮ ಜವಾಬ್ದಾರಿ
+            </p>
+<p class="font-body-sm text-[12px] text-outline italic">
+              "Nimma Kanasina Aasti, Namma Javabdari" — Unwavering integrity, discreet valuations &amp; legal peace of mind.
+            </p>
+</div>
+</div>
+<!-- Key Pillars Grid -->
+<div class="grid grid-cols-3 gap-2 pt-1">
+<div class="bg-surface-container p-3 rounded-lg flex flex-col items-center text-center border border-surface-container-high/60">
+<span class="material-symbols-outlined text-secondary text-[22px] mb-1">assured_workload</span>
+<span class="font-headline-sm text-base font-bold text-on-surface">500+</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider mt-0.5">Verified HNIs</span>
+</div>
+<div class="bg-surface-container p-3 rounded-lg flex flex-col items-center text-center border border-surface-container-high/60">
+<span class="material-symbols-outlined text-secondary text-[22px] mb-1">shield_lock</span>
+<span class="font-headline-sm text-base font-bold text-on-surface">Discreet</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider mt-0.5">100% Private</span>
+</div>
+<div class="bg-surface-container p-3 rounded-lg flex flex-col items-center text-center border border-surface-container-high/60">
+<span class="material-symbols-outlined text-secondary text-[22px] mb-1">gavel</span>
+<span class="font-headline-sm text-base font-bold text-on-surface">Audit</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider mt-0.5">Legal Clarity</span>
+</div>
+</div>
+</section>
+<!-- Redesigned Confidential Valuation & Listing Form -->
+<section class="px-4 py-2">
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-container-high flex flex-col gap-5">
+<!-- Form Header -->
+<div class="flex items-center justify-between pb-2 border-b border-surface-container">
+<div class="flex flex-col">
+<span class="font-label-caps text-[10px] text-secondary uppercase font-bold tracking-widest">Direct Seller Intimation</span>
+<h2 class="font-headline-sm text-lg font-bold text-on-surface">Private Property Evaluation</h2>
+</div>
+<div class="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">real_estate_agent</span>
+</div>
+</div>
+<form class="flex flex-col gap-5" id="sellPropertyForm" onsubmit="event.preventDefault(); document.getElementById('confirmationModal').classList.remove('hidden');">
+<!-- Segment 1: Owner Profile -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">1</span>
+<span class="font-label-md text-xs text-on-surface font-bold uppercase tracking-wider">Owner Contact Credentials</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Owner Full Name *</label>
+<input class="w-full h-11 px-3.5 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. Nagaraj Gowda / Trust Representative" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Direct Phone Number *</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-label-md text-xs font-bold text-on-surface-variant">+91</span>
+<input class="w-full h-11 pl-11 pr-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-all" pattern="[0-9]{10}" placeholder="98765 43210" required="" type="tel"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">WhatsApp Number (Optional)</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-label-md text-xs font-bold text-on-surface-variant">+91</span>
+<input class="w-full h-11 pl-11 pr-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-all" pattern="[0-9]{10}" placeholder="72047 11699" type="tel"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Segment 2: Category Selectors -->
+<div class="flex flex-col gap-3 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">2</span>
+<span class="font-label-md text-xs text-on-surface font-bold uppercase tracking-wider">Asset Classification *</span>
+</div>
+<div class="grid grid-cols-1 gap-2" id="categoryGroup">
+<!-- Agricultural -->
+<label class="flex items-center gap-3 p-3 rounded-lg border border-surface-container-high bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all active:scale-[0.99] has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:checked]:border-primary">
+<input checked="" class="accent-secondary w-4 h-4" name="propertyCategory" type="radio" value="agri"/>
+<span class="material-symbols-outlined text-[20px] text-secondary group-hover:text-primary">agriculture</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-sm font-semibold truncate leading-tight">Agricultural Land / Plantation</span>
+<span class="text-[11px] opacity-75">Areca nut, coconut grove, farmhouses &amp; fertile acreage</span>
+</div>
+</label>
+<!-- Residential -->
+<label class="flex items-center gap-3 p-3 rounded-lg border border-surface-container-high bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all active:scale-[0.99] has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:checked]:border-primary">
+<input class="accent-secondary w-4 h-4" name="propertyCategory" type="radio" value="res"/>
+<span class="material-symbols-outlined text-[20px] text-secondary">domain</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-sm font-semibold truncate leading-tight">Residential Plot / House / Villa</span>
+<span class="text-[11px] opacity-75">TUDA approved sites, independent villas &amp; gated layouts</span>
+</div>
+</label>
+<!-- Industrial -->
+<label class="flex items-center gap-3 p-3 rounded-lg border border-surface-container-high bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all active:scale-[0.99] has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:checked]:border-primary">
+<input class="accent-secondary w-4 h-4" name="propertyCategory" type="radio" value="ind"/>
+<span class="material-symbols-outlined text-[20px] text-secondary">factory</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-sm font-semibold truncate leading-tight">Industrial / KIADB / Commercial</span>
+<span class="text-[11px] opacity-75">KIADB plots, highway frontage &amp; commercial parcels</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Segment 3: Taluk & Micro-Location -->
+<div class="flex flex-col gap-3 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">3</span>
+<span class="font-label-md text-xs text-on-surface font-bold uppercase tracking-wider">Taluk &amp; Location *</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Taluk in Tumakuru *</label>
+<div class="relative">
+<select class="w-full h-11 px-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm appearance-none focus:outline-none focus:border-primary focus:bg-surface-container-lowest" required="">
+<option value="">Select Taluk</option>
+<option value="Tumakuru">Tumakuru City / Rural</option>
+<option value="Gubbi">Gubbi</option>
+<option value="Kunigal">Kunigal</option>
+<option value="Sira">Sira</option>
+<option value="Tiptur">Tiptur</option>
+<option value="Koratagere">Koratagere</option>
+<option value="Madhugiri">Madhugiri</option>
+<option value="Pavagada">Pavagada</option>
+<option value="Turuvekere">Turuvekere</option>
+<option value="Chikkanayakanahalli">Chikkanayakanahalli</option>
+</select>
+<span class="material-symbols-outlined text-outline pointer-events-none absolute right-3 top-2.5 text-[20px]">arrow_drop_down</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Village / Hobli / Landmark *</label>
+<input class="w-full h-11 px-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. Antharasanahalli / NH-48 / Kyathsandra" required="" type="text"/>
+</div>
+</div>
+</div>
+<!-- Segment 4: Extent, Valuation & Verification Checkboxes -->
+<div class="flex flex-col gap-3 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">4</span>
+<span class="font-label-md text-xs text-on-surface font-bold uppercase tracking-wider">Extent, Expected Price &amp; Legal Papers</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Extent / Area *</label>
+<input class="w-full h-11 px-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. 2 Acres 20 Guntas / 30x40 Site" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Expected Valuation (₹) *</label>
+<div class="flex gap-2">
+<input class="flex-1 h-11 px-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-sm placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. 85 Lakhs / 1.5 Cr" required="" type="text"/>
+<label class="flex items-center gap-1.5 px-3 bg-surface-container border border-surface-container-high rounded cursor-pointer shrink-0">
+<input checked="" class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="text-xs font-semibold text-on-surface">Neg.</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Documentation & Highlights Selection -->
+<div class="flex flex-col gap-1.5 mt-1">
+<span class="font-label-md text-xs text-on-surface-variant font-medium">Documentation Available &amp; Features (Tick all that apply):</span>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<label class="flex items-center gap-2 p-2.5 rounded bg-surface-container-low border border-surface-container-high cursor-pointer select-none text-xs font-semibold has-[:checked]:border-secondary has-[:checked]:bg-secondary/5 text-on-surface">
+<input checked="" class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="truncate">RTC / Clear Pahani</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded bg-surface-container-low border border-surface-container-high cursor-pointer select-none text-xs font-semibold has-[:checked]:border-secondary has-[:checked]:bg-secondary/5 text-on-surface">
+<input class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="truncate">TUDA / E-Khata Approved</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded bg-surface-container-low border border-surface-container-high cursor-pointer select-none text-xs font-semibold has-[:checked]:border-secondary has-[:checked]:bg-secondary/5 text-on-surface">
+<input class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="truncate">Active Borewell / Power</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded bg-surface-container-low border border-surface-container-high cursor-pointer select-none text-xs font-semibold has-[:checked]:border-secondary has-[:checked]:bg-secondary/5 text-on-surface">
+<input class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="truncate">KIADB Allotted / Clear NOC</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded bg-surface-container-low border border-surface-container-high cursor-pointer select-none text-xs font-semibold has-[:checked]:border-secondary has-[:checked]:bg-secondary/5 text-on-surface">
+<input checked="" class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="truncate">Single Title Deed Owner</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded bg-surface-container-low border border-surface-container-high cursor-pointer select-none text-xs font-semibold has-[:checked]:border-secondary has-[:checked]:bg-secondary/5 text-on-surface">
+<input class="accent-secondary w-3.5 h-3.5" type="checkbox"/>
+<span class="truncate">Tar Road Road-Frontage</span>
+</label>
+</div>
+</div>
+<!-- Upload Field -->
+<div class="flex flex-col gap-1 mt-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Survey Sketch or Photos (Optional &amp; Private)</label>
+<div class="border border-dashed border-outline/40 hover:border-secondary p-3.5 rounded-lg bg-surface-container-low flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors text-center" onclick="document.getElementById('fileUploadInput').click()">
+<input class="hidden" id="fileUploadInput" multiple="" onchange="const cnt = this.files.length; if(cnt &gt; 0) document.getElementById('uploadIndicator').textContent = `${cnt} file(s) attached`;" type="file"/>
+<span class="material-symbols-outlined text-secondary text-[24px]">cloud_upload</span>
+<span class="text-xs font-semibold text-on-surface" id="uploadIndicator">Tap to upload sketch, photos or 11E sketch</span>
+<span class="text-[10px] text-outline">Kept strictly in encrypted seller registry (Max 15MB)</span>
+</div>
+</div>
+<!-- Confidential Notes -->
+<div class="flex flex-col gap-1 mt-1">
+<label class="font-label-md text-xs text-on-surface-variant font-medium">Confidential Advisory Notes</label>
+<textarea class="w-full p-3 rounded bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-xs placeholder:text-outline focus:outline-none focus:border-primary focus:bg-surface-container-lowest" placeholder="Mention tree count (Areca/Coconut), soil type, road approach width, or timeline expectations..." rows="2"></textarea>
+</div>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-13 py-3.5 bg-primary hover:bg-surface-tint active:scale-[0.99] transition-all text-on-primary rounded font-label-md text-xs uppercase tracking-wider font-bold shadow-md flex items-center justify-center gap-2 mt-1" type="submit">
+<span>REQUEST CONFIDENTIAL VALUATION</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<p class="text-[11px] text-center text-outline leading-tight">
+              🔒 Encrypted Submission. We never publicly display phone numbers or survey numbers without explicit owner consent.
+            </p>
+</form>
+</div>
+</section>
+<!-- 4-Step Transparent Advisory Roadmap -->
+<section class="px-5 py-6 flex flex-col gap-4">
+<div class="flex flex-col">
+<span class="font-label-caps text-[11px] text-secondary uppercase tracking-widest font-bold">The Tumkur Realtors Model</span>
+<h2 class="font-headline-sm text-xl font-bold text-on-surface">4-Step Seller Advisory Roadmap</h2>
+<p class="font-body-sm text-xs text-on-surface-variant mt-0.5">A streamlined, professional journey from physical audit to Sub-Registrar registration.</p>
+</div>
+<!-- Vertical Timeline Card List -->
+<div class="flex flex-col relative pl-6 border-l-2 border-secondary/30 ml-2 space-y-4">
+<!-- Step 1 -->
+<div class="relative flex flex-col gap-1">
+<div class="absolute -left-[31px] top-0 w-6 h-6 rounded-full bg-secondary text-on-secondary text-[11px] font-bold flex items-center justify-center shadow-sm">
+              1
+            </div>
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-surface-container-high shadow-sm">
+<span class="font-label-caps text-[10px] text-secondary font-bold uppercase tracking-wider">Step 01</span>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Private Evaluation &amp; Intake</h3>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+                Submit property details online or consult our Tumakuru desk. We assess realistic market benchmarks based on recent registrations in your taluk.
+              </p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative flex flex-col gap-1">
+<div class="absolute -left-[31px] top-0 w-6 h-6 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center shadow-sm">
+              2
+            </div>
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-surface-container-high shadow-sm">
+<span class="font-label-caps text-[10px] text-secondary font-bold uppercase tracking-wider">Step 02</span>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Ground &amp; Legal Audit</h3>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+                Our local ground team conducts a physical site inspection, boundary verification, and RTC / Pahani / TUDA / KIADB title checks to eliminate encumbrance issues early.
+              </p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative flex flex-col gap-1">
+<div class="absolute -left-[31px] top-0 w-6 h-6 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center shadow-sm">
+              3
+            </div>
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-surface-container-high shadow-sm">
+<span class="font-label-caps text-[10px] text-secondary font-bold uppercase tracking-wider">Step 03</span>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Targeted Buyer Match</h3>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+                Your listing is privately presented to pre-qualified buyers and verified investors without open-market spamming or unnecessary roadside hoardings.
+              </p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative flex flex-col gap-1">
+<div class="absolute -left-[31px] top-0 w-6 h-6 rounded-full bg-secondary text-on-secondary text-[11px] font-bold flex items-center justify-center shadow-sm">
+              4
+            </div>
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-surface-container-high shadow-sm">
+<span class="font-label-caps text-[10px] text-secondary font-bold uppercase tracking-wider">Step 04</span>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Sub-Registrar Closing</h3>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+                We supervise sale agreement drafting, token exchange, and final conveyance deed registration at the local Sub-Registrar office with total transparency.
+              </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Direct Senior Consultant Assistance Card -->
+<section class="px-5 pb-5">
+<div class="bg-primary text-on-primary rounded-xl p-5 shadow-lg flex flex-col gap-4 relative overflow-hidden border border-primary-container">
+<div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-secondary/20 pointer-events-none blur-xl"></div>
+<div class="flex items-center gap-3 relative z-10">
+<img alt="Tumkur Realtors" class="w-12 h-12 rounded-lg object-cover shadow-sm border border-white/20 shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEqlFSLrSFBLhUQzqSakj5sz2j11jtIS-zd4XLiIotmHwsyXnvVLFSkMOoGmtCX6-EY3yxiOGeliZaZmpDhPO0TeGmVq_U_HYFg3H51z__jfDxVXPTiqGFGAHAWCXp9QR6m-LeRBDAx23nRn7BPNp-feDI5vPMGkAM_CX3cSUMy3PcgXR19z1QP1BE8d6RBev4s4an28EWChIDid139vfCPSFB8YvyIZGfkc34OVNx6UO3xcMcs3gH"/>
+<div class="flex flex-col">
+<span class="font-label-caps text-[10px] text-secondary-fixed uppercase tracking-wider font-bold">Direct Senior Consultant Assistance</span>
+<span class="font-headline-sm text-base font-bold text-on-primary">Prefer an immediate phone consultation?</span>
+</div>
+</div>
+<p class="font-body-sm text-xs text-primary-fixed-dim leading-relaxed relative z-10">
+            Skip filling forms. Connect directly with our Senior Land &amp; Property Advisory lead for immediate market valuation and guidance across Tumakuru, Gubbi, Kunigal, Sira &amp; Tiptur.
+          </p>
+<div class="flex flex-col gap-2 pt-1 relative z-10">
+<a class="h-11 bg-[#25D366] hover:bg-[#20ba59] text-white rounded flex items-center justify-center gap-2 font-label-md text-xs font-bold shadow transition-all active:scale-[0.98]" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors%2C%20I%20am%20a%20property%20owner%20and%20wish%20to%20consult%20regarding%20selling%20my%20property." target="_blank">
+<span class="material-symbols-outlined text-[19px]">chat</span>
+<span>WhatsApp Advisory (+91 72047 11699)</span>
+</a>
+<a class="h-11 bg-surface-container-lowest text-on-surface hover:bg-surface-container rounded flex items-center justify-center gap-2 font-label-md text-xs font-bold shadow transition-all active:scale-[0.98]" href="tel:+917204711699">
+<span class="material-symbols-outlined text-[19px] text-secondary">call</span>
+<span>Call Senior Consultant: +91 72047 11699</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Confirmation Drawer / Modal -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-sm" id="confirmationModal">
+<div class="bg-surface-container-lowest rounded-xl p-6 w-full max-w-sm shadow-2xl flex flex-col items-center text-center gap-4 border border-surface-container-high">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[28px]">task_alt</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<h3 class="font-headline-sm text-lg font-bold text-on-surface">Listing Request Received</h3>
+<p class="font-body-sm text-xs text-on-surface-variant leading-relaxed">
+              Dhanyavadagalu! Our Tumakuru regional property manager will verify your property credentials and get in touch within 2 business hours.
+            </p>
+</div>
+<div class="w-full flex flex-col gap-2 pt-1">
+<a class="w-full h-11 bg-[#25D366] text-white rounded flex items-center justify-center gap-2 font-label-md text-xs font-bold shadow-sm" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors%2C%20I%20have%20just%20submitted%20my%20property%20details%20for%20valuation." target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+<span>Send Priority Ping on WhatsApp</span>
+</a>
+<button class="w-full h-10 bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-md text-xs font-semibold transition-all" onclick="document.getElementById('confirmationModal').classList.add('hidden')">
+              Close Window
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="w-full bg-surface-container-high px-5 py-8 mt-6 border-t border-surface-container-highest">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<img alt="Tumkur Realtors Logo" class="w-10 h-10 rounded object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEqlFSLrSFBLhUQzqSakj5sz2j11jtIS-zd4XLiIotmHwsyXnvVLFSkMOoGmtCX6-EY3yxiOGeliZaZmpDhPO0TeGmVq_U_HYFg3H51z__jfDxVXPTiqGFGAHAWCXp9QR6m-LeRBDAx23nRn7BPNp-feDI5vPMGkAM_CX3cSUMy3PcgXR19z1QP1BE8d6RBev4s4an28EWChIDid139vfCPSFB8YvyIZGfkc34OVNx6UO3xcMcs3gH"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-base uppercase tracking-wider text-primary font-bold">TUMKUR REALTORS</span>
+<span class="font-label-caps text-[10px] tracking-[0.15em] text-secondary uppercase">Land &amp; Luxury Property Advisory</span>
+</div>
+</div>
+<p class="font-label-caps text-xs font-bold text-on-surface tracking-wide uppercase">EXCEPTIONAL PROPERTIES, EXCEPTIONAL CLIENTS.</p>
+<p class="font-body-sm text-xs text-secondary font-semibold italic">Nimma Kanasina Aasti, Namma Javabdari.</p>
+<div class="py-1 flex flex-col gap-1.5 text-xs text-on-surface-variant">
+<span class="font-label-caps text-[10px] uppercase text-outline tracking-wider font-semibold">Advisory Segments</span>
+<div class="flex flex-wrap gap-x-3 gap-y-1 text-on-surface font-medium">
+<a class="hover:text-secondary" data-path="agricultural-properties" href="#">Agricultural Land</a>
+<span>•</span>
+<a class="hover:text-secondary" data-path="residential-properties" href="#">Residential Estates</a>
+<span>•</span>
+<a class="hover:text-secondary" data-path="industrial-properties" href="#">Industrial Parks</a>
+<span>•</span>
+<a class="hover:text-secondary font-bold text-secondary" data-path="sell-your-property" href="#">Sell Property</a>
+</div>
+</div>
+<div class="flex flex-col gap-1 text-on-surface-variant text-xs">
+<div>Phone &amp; WhatsApp: <a class="text-primary font-bold" href="tel:+917204711699">+91 72047 11699</a></div>
+<div>Advisory Hub: Tumakuru, Karnataka, India</div>
+</div>
+<div class="pt-3 border-t border-surface-container-highest flex items-center justify-between text-outline text-[11px]">
+<p>© 2025 TUMKUR REALTORS. ALL RIGHTS RESERVED.</p>
+<div class="flex items-center gap-2">
+<a aria-label="Share" class="w-8 h-8 flex items-center justify-center hover:text-primary" href="#">
+<span class="material-symbols-outlined text-[17px]">share</span>
+</a>
+<a aria-label="Map" class="w-8 h-8 flex items-center justify-center hover:text-primary" href="#">
+<span class="material-symbols-outlined text-[17px]">map</span>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</main>
+<!-- Sticky Bottom Bar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/95 backdrop-blur-xl border-t border-surface-container-high" data-active-classes="text-secondary font-semibold">
+<div class="flex items-center justify-between px-4 py-2 gap-2">
+<a class="flex-1 h-11 bg-[#25D366] hover:bg-[#20ba59] text-white rounded flex items-center justify-center gap-1.5 font-label-md text-xs font-semibold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<a class="flex-1 h-11 bg-primary hover:bg-surface-tint text-on-primary rounded flex items-center justify-center gap-1.5 font-label-md text-xs font-semibold shadow-sm active:scale-95 transition-all" href="tel:+917204711699">
+<span class="material-symbols-outlined text-[18px]">call</span>
+<span>Call Advisory</span>
+</a>
+</div>
+<div class="flex justify-around items-center h-12 px-2 border-t border-surface-container-low">
+<a class="flex flex-col items-center justify-center w-14 text-on-surface-variant hover:text-secondary transition-all" data-path="home" href="#">
+<span class="material-symbols-outlined text-[20px]">home</span>
+<span class="font-label-caps text-[9px] mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 text-on-surface-variant hover:text-secondary transition-all" data-path="agricultural-properties" href="#">
+<span class="material-symbols-outlined text-[20px]">agriculture</span>
+<span class="font-label-caps text-[9px] mt-0.5">Agri</span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 text-on-surface-variant hover:text-secondary transition-all" data-path="residential-properties" href="#">
+<span class="material-symbols-outlined text-[20px]">domain</span>
+<span class="font-label-caps text-[9px] mt-0.5">Residential</span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 text-on-surface-variant hover:text-secondary transition-all" data-path="industrial-properties" href="#">
+<span class="material-symbols-outlined text-[20px]">factory</span>
+<span class="font-label-caps text-[9px] mt-0.5">Industrial</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center w-14 transition-all text-secondary font-semibold" data-path="sell-your-property" href="#">
+<span class="material-symbols-outlined text-[20px]">sell</span>
+<span class="font-label-caps text-[9px] mt-0.5">Sell</span>
+</a>
+</div>
+</nav>
+</body></html>

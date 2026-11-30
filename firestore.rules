@@ -1,0 +1,533 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() <= 140
+        && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == 'tumkur.realtors@gmail.com';
+    }
+
+    function hasAdminDoc() {
+      return isVerifiedEmail()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function adminRole() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isBootstrappedSuperAdmin()
+        || (hasAdminDoc() && adminRole() in ['SUPER ADMIN', 'PROPERTY LEAD', 'LEGAL AUDITOR']);
+    }
+
+    function isSuperAdmin() {
+      return isBootstrappedSuperAdmin()
+        || (hasAdminDoc() && adminRole() == 'SUPER ADMIN');
+    }
+
+    function isPropertyEditor() {
+      return isBootstrappedSuperAdmin()
+        || (hasAdminDoc() && adminRole() in ['SUPER ADMIN', 'PROPERTY LEAD']);
+    }
+
+    function isAuthorizedEmailList(listVal) {
+      return listVal is list
+        && listVal.size() >= 1
+        && listVal.size() <= 10
+        && listVal[0] is string
+        && listVal[0].size() <= 140;
+    }
+
+    function isAuthorizedInResource(data) {
+      return isBootstrappedSuperAdmin()
+        || (data.authorizedEmails is list && request.auth.token.email in data.authorizedEmails);
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 1000));
+    }
+
+    function isValidSpecsArray(arr) {
+      return arr is list
+        && arr.size() <= 20
+        && (arr.size() == 0 || (
+          arr[0] is map
+          && arr[0].label is string && arr[0].label.size() <= 80
+          && arr[0].value is string && arr[0].value.size() <= 160
+        ));
+    }
+
+    // Validation Blueprints
+    function isValidProperty(data) {
+      return data.keys().hasAll([
+          'id', 'code', 'title', 'category', 'taluk', 'status',
+          'imageUrl', 'createdAt', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'code', 'surveyNo', 'title', 'category', 'subCategory', 'taluk',
+          'corridor', 'locationLabel', 'extentLabel', 'acresNumeric', 'priceLabel',
+          'priceUnit', 'totalPriceCrores', 'negotiable', 'status', 'soldDate',
+          'featured', 'legalBadge', 'legalChecks', 'description', 'metaDescription',
+          'imageUrl', 'images', 'youtubeUrl', 'galleryCount', 'propertyLead',
+          'specs', 'highlights', 'annualRevenue', 'waterSource', 'soilType',
+          'roadFrontage', 'powerSupply', 'views', 'leadsCount', 'createdAt',
+          'updatedAt', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id)
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 40
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 220
+        && data.category in ['agricultural', 'residential', 'industrial']
+        && data.taluk is string && data.taluk.size() >= 2 && data.taluk.size() <= 80
+        && data.status in ['published', 'draft', 'under_offer', 'unavailable', 'sold']
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 1000
+        && data.createdAt is string && data.createdAt.size() >= 4 && data.createdAt.size() <= 64
+        && isAuthorizedEmailList(data.authorizedEmails)
+        && (!('surveyNo' in data) || (data.surveyNo is string && data.surveyNo.size() <= 80))
+        && (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 100))
+        && (!('corridor' in data) || (data.corridor is string && data.corridor.size() <= 80))
+        && (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() <= 200))
+        && (!('extentLabel' in data) || (data.extentLabel is string && data.extentLabel.size() <= 80))
+        && (!('acresNumeric' in data) || data.acresNumeric is number)
+        && (!('priceLabel' in data) || (data.priceLabel is string && data.priceLabel.size() <= 80))
+        && (!('priceUnit' in data) || (data.priceUnit is string && data.priceUnit.size() <= 60))
+        && (!('totalPriceCrores' in data) || data.totalPriceCrores is number)
+        && (!('negotiable' in data) || data.negotiable is bool)
+        && (!('soldDate' in data) || (data.soldDate is string && data.soldDate.size() <= 32))
+        && (!('featured' in data) || data.featured is bool)
+        && (!('legalBadge' in data) || (data.legalBadge is string && data.legalBadge.size() <= 80))
+        && (!('legalChecks' in data) || isValidStringArray(data.legalChecks, 20))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 4000))
+        && (!('metaDescription' in data) || (data.metaDescription is string && data.metaDescription.size() <= 320))
+        && (!('images' in data) || isValidStringArray(data.images, 30))
+        && (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 500))
+        && (!('galleryCount' in data) || data.galleryCount is int)
+        && (!('propertyLead' in data) || (data.propertyLead is string && data.propertyLead.size() <= 80))
+        && (!('specs' in data) || isValidSpecsArray(data.specs))
+        && (!('highlights' in data) || isValidStringArray(data.highlights, 20))
+        && (!('annualRevenue' in data) || (data.annualRevenue is string && data.annualRevenue.size() <= 100))
+        && (!('waterSource' in data) || (data.waterSource is string && data.waterSource.size() <= 100))
+        && (!('soilType' in data) || (data.soilType is string && data.soilType.size() <= 100))
+        && (!('roadFrontage' in data) || (data.roadFrontage is string && data.roadFrontage.size() <= 100))
+        && (!('powerSupply' in data) || (data.powerSupply is string && data.powerSupply.size() <= 100))
+        && (!('views' in data) || data.views is int)
+        && (!('leadsCount' in data) || data.leadsCount is int)
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidPropertyNote(data) {
+      return data.keys().hasAll(['propertyId', 'saleRemarks', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'])
+        && data.keys().hasOnly(['propertyId', 'saleRemarks', 'updatedBy', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'])
+        && isValidId(data.propertyId)
+        && data.saleRemarks is string && data.saleRemarks.size() <= 2000
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 120))
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    function isValidPropertyMedia(data) {
+      return data.keys().hasAll(['mediaId', 'mimeType', 'dataUrl', 'sizeBytes', 'authorizedEmails', 'serverCreatedAt'])
+        && data.keys().hasOnly(['mediaId', 'propertyId', 'mimeType', 'dataUrl', 'sizeBytes', 'uploadedByEmail', 'authorizedEmails', 'serverCreatedAt'])
+        && isValidId(data.mediaId)
+        && (!('propertyId' in data) || (data.propertyId is string && data.propertyId.size() <= 128))
+        && data.mimeType in ['image/jpeg', 'image/png', 'image/webp']
+        && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 850000
+        && data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 850000
+        && (!('uploadedByEmail' in data) || (data.uploadedByEmail is string && data.uploadedByEmail.size() <= 140))
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'phone', 'buyerType', 'propertyTitle',
+          'source', 'status', 'assignedTo', 'createdAt',
+          'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'phone', 'whatsapp', 'buyerType', 'propertyId',
+          'propertyTitle', 'source', 'status', 'assignedTo', 'notes',
+          'preferredLocation', 'preferredDate', 'createdAt',
+          'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40))
+        && data.buyerType is string && data.buyerType.size() >= 2 && data.buyerType.size() <= 100
+        && (!('propertyId' in data) || (data.propertyId is string && data.propertyId.size() <= 128))
+        && data.propertyTitle is string && data.propertyTitle.size() >= 2 && data.propertyTitle.size() <= 240
+        && data.source in ['WhatsApp', 'Web Form', 'Site Visit', 'Seller Desk']
+        && data.status in ['new', 'callback', 'in_progress', 'scheduled', 'closed']
+        && data.assignedTo is string && data.assignedTo.size() >= 2 && data.assignedTo.size() <= 80
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && (!('preferredLocation' in data) || (data.preferredLocation is string && data.preferredLocation.size() <= 200))
+        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 40))
+        && data.createdAt is string && data.createdAt.size() >= 2 && data.createdAt.size() <= 64
+        && isAuthorizedEmailList(data.authorizedEmails)
+        && ('tumkur.realtors@gmail.com' in data.authorizedEmails);
+    }
+
+    function isValidMandate(data) {
+      return data.keys().hasAll([
+          'id', 'clientName', 'phone', 'category', 'preferredTaluks',
+          'budgetRange', 'extentRequired', 'requirements', 'urgency', 'status',
+          'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'clientName', 'organization', 'phone', 'category', 'preferredTaluks',
+          'customLocation', 'budgetRange', 'extentRequired', 'requirements',
+          'urgency', 'status', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id)
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+        && (!('organization' in data) || (data.organization is string && data.organization.size() <= 140))
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && data.category in ['agricultural', 'residential', 'industrial']
+        && isValidStringArray(data.preferredTaluks, 20)
+        && (!('customLocation' in data) || (data.customLocation is string && data.customLocation.size() <= 200))
+        && data.budgetRange is string && data.budgetRange.size() <= 100
+        && data.extentRequired is string && data.extentRequired.size() <= 100
+        && data.requirements is string && data.requirements.size() <= 2000
+        && data.urgency in ['Immediate', '30 Days', 'Quarter']
+        && data.status in ['Active', 'Matched', 'Closed']
+        && isAuthorizedEmailList(data.authorizedEmails)
+        && ('tumkur.realtors@gmail.com' in data.authorizedEmails);
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'heroTagline', 'heroHeadlineLine1', 'heroHeadlineLine2', 'heroSubtext',
+          'kannadaMotto', 'officeAddress', 'phoneDisplay', 'whatsappNumber',
+          'email', 'metrics', 'seoTitle', 'seoDescription',
+          'authorizedEmails', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroTagline', 'heroHeadlineLine1', 'heroHeadlineLine2', 'heroSubtext',
+          'kannadaMotto', 'officeAddress', 'phoneDisplay', 'whatsappNumber',
+          'email', 'metrics', 'seoTitle', 'seoDescription',
+          'authorizedEmails', 'serverUpdatedAt'
+        ])
+        && data.heroTagline is string && data.heroTagline.size() <= 200
+        && data.heroHeadlineLine1 is string && data.heroHeadlineLine1.size() <= 160
+        && data.heroHeadlineLine2 is string && data.heroHeadlineLine2.size() <= 160
+        && data.heroSubtext is string && data.heroSubtext.size() <= 600
+        && data.kannadaMotto is string && data.kannadaMotto.size() <= 200
+        && data.officeAddress is string && data.officeAddress.size() <= 240
+        && data.phoneDisplay is string && data.phoneDisplay.size() <= 40
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 30
+        && data.email is string && data.email.size() <= 120
+        && data.metrics is map
+        && data.metrics.keys().hasAll(['titleClear', 'acresBrokered', 'hiddenMarkup'])
+        && data.metrics.titleClear is string && data.metrics.titleClear.size() <= 20
+        && data.metrics.acresBrokered is string && data.metrics.acresBrokered.size() <= 20
+        && data.metrics.hiddenMarkup is string && data.metrics.hiddenMarkup.size() <= 20
+        && data.seoTitle is string && data.seoTitle.size() <= 200
+        && data.seoDescription is string && data.seoDescription.size() <= 400
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    function isValidAdminUserRecord(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'role', 'status', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'email', 'role', 'status', 'lastActive', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 140
+        && data.role in ['SUPER ADMIN', 'PROPERTY LEAD', 'LEGAL AUDITOR']
+        && data.status in ['Active', 'Invited']
+        && (!('lastActive' in data) || (data.lastActive is string && data.lastActive.size() <= 64))
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    function isValidAdminUidGrant(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role', 'serverUpdatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'role', 'serverUpdatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 140
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.role in ['SUPER ADMIN', 'PROPERTY LEAD', 'LEGAL AUDITOR'];
+    }
+
+    function isValidDeletedPropertyVault(data) {
+      return data.keys().hasAll(['id', 'propertyCode', 'propertyTitle', 'propertyJson', 'deletedByEmail', 'authorizedEmails', 'serverCreatedAt'])
+        && data.keys().hasOnly(['id', 'propertyCode', 'propertyTitle', 'propertyJson', 'saleRemarks', 'deletedByEmail', 'authorizedEmails', 'serverCreatedAt'])
+        && isValidId(data.id)
+        && data.propertyCode is string && data.propertyCode.size() <= 40
+        && data.propertyTitle is string && data.propertyTitle.size() <= 220
+        && data.propertyJson is string && data.propertyJson.size() <= 120000
+        && (!('saleRemarks' in data) || (data.saleRemarks is string && data.saleRemarks.size() <= 2000))
+        && data.deletedByEmail is string && data.deletedByEmail.size() <= 140
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    function isValidSystemBackup(data) {
+      return data.keys().hasAll(['id', 'reason', 'createdByEmail', 'propertyCount', 'enquiryCount', 'mandateCount', 'snapshotJson', 'authorizedEmails', 'serverCreatedAt'])
+        && data.keys().hasOnly(['id', 'reason', 'createdByEmail', 'propertyCount', 'enquiryCount', 'mandateCount', 'snapshotJson', 'authorizedEmails', 'serverCreatedAt'])
+        && isValidId(data.id)
+        && data.reason is string && data.reason.size() <= 160
+        && data.createdByEmail is string && data.createdByEmail.size() <= 140
+        && data.propertyCount is int && data.propertyCount >= 0
+        && data.enquiryCount is int && data.enquiryCount >= 0
+        && data.mandateCount is int && data.mandateCount >= 0
+        && data.snapshotJson is string && data.snapshotJson.size() <= 750000
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'authorizedEmails', 'serverCreatedAt'])
+        && data.keys().hasOnly(['id', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'authorizedEmails', 'serverCreatedAt'])
+        && isValidId(data.id)
+        && data.actorEmail is string && data.actorEmail.size() <= 140
+        && data.actorRole is string && data.actorRole.size() <= 40
+        && data.action is string && data.action.size() <= 80
+        && data.targetType is string && data.targetType.size() <= 40
+        && data.targetId is string && data.targetId.size() <= 128
+        && data.summary is string && data.summary.size() <= 400
+        && isAuthorizedEmailList(data.authorizedEmails);
+    }
+
+    // Connection test document
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+      allow list, write: if false;
+    }
+
+    // Properties: public reads for published/sold, admin RBAC writes
+    match /properties/{propertyId} {
+      allow get: if isValidId(propertyId) && (
+        existing().status in ['published', 'sold'] || isAdmin()
+      );
+      allow list: if existing().status in ['published', 'sold']
+        || (isVerifiedEmail() && isAuthorizedInResource(existing()));
+      allow create: if isValidId(propertyId)
+        && isPropertyEditor()
+        && isValidProperty(incoming())
+        && incoming().id == propertyId
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time
+        && (isSuperAdmin() || !('propertyLead' in incoming()) || incoming().propertyLead == 'Shwetha');
+      allow update: if isValidId(propertyId)
+        && isPropertyEditor()
+        && isValidProperty(incoming())
+        && incoming().id == existing().id
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && (
+          isSuperAdmin() || (
+            !(existing().status == 'sold' && incoming().status == 'published')
+            && incoming().get('propertyLead', 'Shwetha') == existing().get('propertyLead', 'Shwetha')
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'code', 'surveyNo', 'title', 'category', 'subCategory', 'taluk',
+              'corridor', 'locationLabel', 'extentLabel', 'acresNumeric', 'priceLabel',
+              'priceUnit', 'totalPriceCrores', 'negotiable', 'status', 'soldDate',
+              'featured', 'legalBadge', 'legalChecks', 'description', 'metaDescription',
+              'imageUrl', 'images', 'youtubeUrl', 'galleryCount', 'specs',
+              'highlights', 'annualRevenue', 'waterSource', 'soilType', 'roadFrontage',
+              'powerSupply', 'updatedAt', 'authorizedEmails', 'serverUpdatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(propertyId) && isSuperAdmin();
+    }
+
+    // Internal-only property sale remarks (isolated from public reads)
+    match /property_notes/{propertyId} {
+      allow get: if isValidId(propertyId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(propertyId)
+        && isPropertyEditor()
+        && isValidPropertyNote(incoming())
+        && incoming().propertyId == propertyId
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time;
+      allow update: if isValidId(propertyId)
+        && isPropertyEditor()
+        && isValidPropertyNote(incoming())
+        && incoming().propertyId == existing().propertyId
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'saleRemarks', 'updatedBy', 'authorizedEmails', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(propertyId) && isSuperAdmin();
+    }
+
+    // Permanent uploaded property media payloads
+    match /property_media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(mediaId)
+        && isPropertyEditor()
+        && isValidPropertyMedia(incoming())
+        && incoming().mediaId == mediaId
+        && incoming().serverCreatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isPropertyEditor();
+    }
+
+    // Customer enquiries & seller intake (public create allowed with strict schema, admin-only reads/updates)
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().id == enquiryId
+        && incoming().status == 'new'
+        && incoming().assignedTo == 'Shwetha'
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time;
+      allow update: if isValidId(enquiryId)
+        && isAdmin()
+        && isValidEnquiry(incoming())
+        && incoming().id == existing().id
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'assignedTo', 'notes', 'authorizedEmails', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(enquiryId) && isSuperAdmin();
+    }
+
+    // Buyer mandates & custom location search requests
+    match /mandates/{mandateId} {
+      allow get: if isValidId(mandateId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(mandateId)
+        && isValidMandate(incoming())
+        && incoming().id == mandateId
+        && incoming().status == 'Active'
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time;
+      allow update: if isValidId(mandateId)
+        && isAdmin()
+        && isValidMandate(incoming())
+        && incoming().id == existing().id
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'urgency', 'requirements', 'authorizedEmails', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(mandateId) && isSuperAdmin();
+    }
+
+    // Website CMS content (public read, admin write)
+    match /site_content/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(docId)
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().serverUpdatedAt == request.time;
+      allow update: if isValidId(docId)
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroTagline', 'heroHeadlineLine1', 'heroHeadlineLine2', 'heroSubtext',
+          'kannadaMotto', 'officeAddress', 'phoneDisplay', 'whatsappNumber',
+          'email', 'metrics', 'seoTitle', 'seoDescription',
+          'authorizedEmails', 'serverUpdatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Admin directory & RBAC grants
+    match /admin_users/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(userId)
+        && isSuperAdmin()
+        && isValidAdminUserRecord(incoming())
+        && incoming().id == userId
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isSuperAdmin()
+        && isValidAdminUserRecord(incoming())
+        && incoming().id == existing().id
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'status', 'lastActive', 'authorizedEmails', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedEmail() && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isBootstrappedSuperAdmin();
+      allow create, update: if isValidId(uid)
+        && isSuperAdmin()
+        && isValidAdminUidGrant(incoming())
+        && incoming().uid == uid
+        && incoming().serverUpdatedAt == request.time;
+      allow delete: if isValidId(uid) && isSuperAdmin();
+    }
+
+    // Accidental-deletion recovery vault
+    match /deleted_properties/{propertyId} {
+      allow get: if isValidId(propertyId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(propertyId)
+        && isSuperAdmin()
+        && isValidDeletedPropertyVault(incoming())
+        && incoming().id == propertyId
+        && incoming().serverCreatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(propertyId) && isSuperAdmin();
+    }
+
+    // Database backup snapshots
+    match /system_backups/{backupId} {
+      allow get: if isValidId(backupId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(backupId)
+        && isAdmin()
+        && isValidSystemBackup(incoming())
+        && incoming().id == backupId
+        && incoming().serverCreatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(backupId) && isSuperAdmin();
+    }
+
+    // Append-only audit logs
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(logId)
+        && isAdmin()
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().serverCreatedAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

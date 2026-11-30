@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "Property": {
+      "title": "Property",
+      "description": "Real estate listing across agricultural, residential, and industrial categories.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "surveyNo": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "category": { "type": "string", "enum": ["agricultural", "residential", "industrial"] },
+        "subCategory": { "type": "string", "maxLength": 100 },
+        "taluk": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "corridor": { "type": "string", "maxLength": 80 },
+        "locationLabel": { "type": "string", "maxLength": 200 },
+        "extentLabel": { "type": "string", "maxLength": 80 },
+        "acresNumeric": { "type": "number" },
+        "priceLabel": { "type": "string", "maxLength": 80 },
+        "priceUnit": { "type": "string", "maxLength": 60 },
+        "totalPriceCrores": { "type": "number" },
+        "negotiable": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "draft", "under_offer", "unavailable", "sold"] },
+        "soldDate": { "type": "string", "maxLength": 32 },
+        "featured": { "type": "boolean" },
+        "legalBadge": { "type": "string", "maxLength": 80 },
+        "legalChecks": { "type": "array" },
+        "description": { "type": "string", "maxLength": 4000 },
+        "metaDescription": { "type": "string", "maxLength": 320 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "images": { "type": "array" },
+        "youtubeUrl": { "type": "string", "maxLength": 500 },
+        "galleryCount": { "type": "integer" },
+        "propertyLead": { "type": "string", "maxLength": 80 },
+        "specs": { "type": "array" },
+        "highlights": { "type": "array" },
+        "annualRevenue": { "type": "string", "maxLength": 100 },
+        "waterSource": { "type": "string", "maxLength": 100 },
+        "soilType": { "type": "string", "maxLength": 100 },
+        "roadFrontage": { "type": "string", "maxLength": 100 },
+        "powerSupply": { "type": "string", "maxLength": 100 },
+        "views": { "type": "integer" },
+        "leadsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "code",
+        "title",
+        "category",
+        "taluk",
+        "status",
+        "imageUrl",
+        "createdAt",
+        "authorizedEmails",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "PropertyInternalNote": {
+      "title": "PropertyInternalNote",
+      "description": "Internal-only sale remarks and administrative audit notes split from public property documents.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saleRemarks": { "type": "string", "maxLength": 2000 },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["propertyId", "saleRemarks", "authorizedEmails", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "PropertyMedia": {
+      "title": "PropertyMedia",
+      "description": "Permanent cloud media payload chunks for uploaded property photographs.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "maxLength": 128 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "maxLength": 850000 },
+        "sizeBytes": { "type": "integer" },
+        "uploadedByEmail": { "type": "string", "maxLength": 120 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "mimeType", "dataUrl", "sizeBytes", "authorizedEmails", "serverCreatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer property enquiry, site visit request, or seller intake submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "buyerType": { "type": "string", "maxLength": 100 },
+        "propertyId": { "type": "string", "maxLength": 128 },
+        "propertyTitle": { "type": "string", "maxLength": 240 },
+        "source": { "type": "string", "enum": ["WhatsApp", "Web Form", "Site Visit", "Seller Desk"] },
+        "status": { "type": "string", "enum": ["new", "callback", "in_progress", "scheduled", "closed"] },
+        "assignedTo": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "preferredLocation": { "type": "string", "maxLength": 200 },
+        "preferredDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "phone",
+        "buyerType",
+        "propertyTitle",
+        "source",
+        "status",
+        "assignedTo",
+        "createdAt",
+        "authorizedEmails",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "BuyerMandate": {
+      "title": "BuyerMandate",
+      "description": "Active buyer requirement or custom region search mandate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "organization": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "category": { "type": "string", "enum": ["agricultural", "residential", "industrial"] },
+        "preferredTaluks": { "type": "array" },
+        "customLocation": { "type": "string", "maxLength": 200 },
+        "budgetRange": { "type": "string", "maxLength": 100 },
+        "extentRequired": { "type": "string", "maxLength": 100 },
+        "requirements": { "type": "string", "maxLength": 2000 },
+        "urgency": { "type": "string", "enum": ["Immediate", "30 Days", "Quarter"] },
+        "status": { "type": "string", "enum": ["Active", "Matched", "Closed"] },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "clientName",
+        "phone",
+        "category",
+        "preferredTaluks",
+        "budgetRange",
+        "extentRequired",
+        "requirements",
+        "urgency",
+        "status",
+        "authorizedEmails",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Website CMS copy, contact settings, metrics, and global SEO fields.",
+      "type": "object",
+      "properties": {
+        "heroTagline": { "type": "string", "maxLength": 200 },
+        "heroHeadlineLine1": { "type": "string", "maxLength": 160 },
+        "heroHeadlineLine2": { "type": "string", "maxLength": 160 },
+        "heroSubtext": { "type": "string", "maxLength": 600 },
+        "kannadaMotto": { "type": "string", "maxLength": 200 },
+        "officeAddress": { "type": "string", "maxLength": 240 },
+        "phoneDisplay": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "metrics": { "type": "object" },
+        "seoTitle": { "type": "string", "maxLength": 200 },
+        "seoDescription": { "type": "string", "maxLength": 400 },
+        "authorizedEmails": { "type": "array" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroTagline",
+        "heroHeadlineLine1",
+        "heroHeadlineLine2",
+        "officeAddress",
+        "phoneDisplay",
+        "whatsappNumber",
+        "email",
+        "metrics",
+        "seoTitle",
+        "seoDescription",
+        "authorizedEmails",
+        "serverUpdatedAt"
+      ]
+    },
+    "AdminUserRecord": {
+      "title": "AdminUserRecord",
+      "description": "Authorized executive admin and role configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["SUPER ADMIN", "PROPERTY LEAD", "LEGAL AUDITOR"] },
+        "status": { "type": "string", "enum": ["Active", "Invited"] },
+        "lastActive": { "type": "string", "maxLength": 64 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "role", "status", "authorizedEmails", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "AdminUidGrant": {
+      "title": "AdminUidGrant",
+      "description": "Firebase UID role lookup document for instant authorization checks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 140 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["SUPER ADMIN", "PROPERTY LEAD", "LEGAL AUDITOR"] },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "role", "serverUpdatedAt"]
+    },
+    "DeletedPropertyVault": {
+      "title": "DeletedPropertyVault",
+      "description": "Soft-deleted property recovery snapshot to protect against accidental deletion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyCode": { "type": "string", "maxLength": 40 },
+        "propertyTitle": { "type": "string", "maxLength": 220 },
+        "propertyJson": { "type": "string", "maxLength": 120000 },
+        "saleRemarks": { "type": "string", "maxLength": 2000 },
+        "deletedByEmail": { "type": "string", "maxLength": 140 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "propertyCode", "propertyTitle", "propertyJson", "deletedByEmail", "authorizedEmails", "serverCreatedAt"]
+    },
+    "SystemBackup": {
+      "title": "SystemBackup",
+      "description": "Full point-in-time database backup snapshot stored permanently in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "maxLength": 160 },
+        "createdByEmail": { "type": "string", "maxLength": 140 },
+        "propertyCount": { "type": "integer" },
+        "enquiryCount": { "type": "integer" },
+        "mandateCount": { "type": "integer" },
+        "snapshotJson": { "type": "string", "maxLength": 750000 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reason", "createdByEmail", "propertyCount", "enquiryCount", "mandateCount", "snapshotJson", "authorizedEmails", "serverCreatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only administrative operation and error audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 140 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 40 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "authorizedEmails", "serverCreatedAt"]
+    }
+  },
+  "firestore": {
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Publicly queryable (published/sold) and admin-managed property listings."
+    },
+    "/property_notes/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyInternalNote" },
+      "description": "Internal-only sale remarks restricted to authorized admins."
+    },
+    "/property_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/PropertyMedia" },
+      "description": "Permanent cloud media payload documents for uploaded property photos."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Visitor leads, site visit requests, and seller desk submissions."
+    },
+    "/mandates/{mandateId}": {
+      "schema": { "$ref": "#/entities/BuyerMandate" },
+      "description": "Institutional buyer requirements and custom region search mandates."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "CMS site content and SEO configuration singleton."
+    },
+    "/admin_users/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUserRecord" },
+      "description": "Executive admin directory and role assignments."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUidGrant" },
+      "description": "UID-keyed admin role document for RBAC verification."
+    },
+    "/deleted_properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/DeletedPropertyVault" },
+      "description": "Recovery vault holding snapshots of deleted properties."
+    },
+    "/system_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/SystemBackup" },
+      "description": "Automatic and manual point-in-time database backup snapshots."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable operational audit log."
+    }
+  }
+}

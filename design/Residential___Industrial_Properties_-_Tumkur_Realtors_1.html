@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-container": "#6e0035", "on-primary-fixed-variant": "#3f465c", "tertiary-fixed": "#ffddb8", "surface": "#fff8f5", "primary-fixed-dim": "#bec6e0", "on-tertiary-fixed": "#2a1700", "surface-container-low": "#fcf2eb", "on-primary": "#ffffff", "tertiary-fixed-dim": "#ffb95f", "surface-container-highest": "#eae1da", "secondary-fixed": "#ffd9e1", "tertiary-container": "#2a1700", "primary-container": "#131b2e", "background": "#fff8f5", "surface-tint": "#565e74", "inverse-on-surface": "#f9efe8", "inverse-primary": "#bec6e0", "on-primary-container": "#7c839b", "on-error-container": "#93000a", "secondary-fixed-dim": "#ffb1c6", "on-secondary-fixed-variant": "#8c0b46", "surface-variant": "#eae1da", "secondary": "#ac2a5e", "on-surface": "#1f1b17", "outline": "#76777d", "primary-fixed": "#dae2fd", "inverse-surface": "#342f2b", "surface-container": "#f6ece6", "on-tertiary-container": "#b87500", "on-background": "#1f1b17", "surface-container-high": "#f0e6e0", "tertiary": "#000000", "on-secondary": "#ffffff", "on-secondary-fixed": "#3f001b", "error": "#ba1a1a", "outline-variant": "#c6c6cd", "primary": "#000000", "surface-bright": "#fff8f5", "on-error": "#ffffff", "on-tertiary": "#ffffff", "on-primary-fixed": "#131b2e", "on-tertiary-fixed-variant": "#653e00", "error-container": "#ffdad6", "surface-dim": "#e2d8d2", "on-surface-variant": "#45464d", "secondary-container": "#fe6b9d", "surface-container-lowest": "#ffffff" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "margin-lg": "3rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "margin": "1.5rem", "gutter": "1.5rem", "space-xl": "2.5rem", "space-md": "1rem", "gutter-lg": "2rem", "space-xs": "0.25rem", "margin-sm": "1rem", "gutter-sm": "1rem" }, fontFamily: { "body-md": ["Plus Jakarta Sans"], "headline-xl": ["Outfit"], "display-hero": ["Outfit"], "label-overline": ["Outfit"], "label-md": ["Plus Jakarta Sans"], "headline-sm": ["Outfit"], "display-hero-mobile": ["Outfit"], "headline-md": ["Outfit"], "body-sm": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Outfit"], "label-lg": ["Plus Jakarta Sans"], "headline-lg": ["Outfit"], "body-lg": ["Plus Jakarta Sans"] }, fontSize: { "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "display-hero": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "label-overline": ["11px", { "lineHeight": "16px", "letterSpacing": "0.12em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "600" }], "display-hero-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0.005em", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-sm flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Navigation Menu" class="w-11 h-11 flex items-center justify-center text-on-surface hover:text-secondary transition-colors"><span class="material-symbols-outlined text-[24px]">menu</span></button><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary font-bold leading-none">TUMKUR</span><span class="font-label-overline text-label-overline tracking-[0.2em] text-secondary uppercase font-bold leading-tight">REALTORS</span></div></div><div class="flex items-center gap-space-xs"><a class="h-11 px-space-sm flex items-center gap-space-xs bg-surface-container hover:bg-surface-container-high rounded text-on-surface transition-all" href="https://wa.me/917204711699" target="_blank"><span class="material-symbols-outlined text-[18px] text-[#25D366]">chat</span><span class="font-label-md text-label-md hidden sm:inline">WhatsApp</span></a><a class="w-11 h-11 flex items-center justify-center bg-primary hover:bg-surface-tint text-on-primary rounded transition-all" href="tel:+917204711699"><span class="material-symbols-outlined text-[20px]">call</span></a><img alt="Profile" class="w-8 h-8 rounded-full object-cover ml-space-xs" src="https://lh3.googleusercontent.com/aida/ALJJyrBPDBjElae-0BW38bTY5BansECe52OQbUjH4jmvNKeoOMhY0a-Tr9e8ftLnrkdHZap5cveIeeRt6z-9pWDFxtkoikaEP_Av1ROSyqY4VwAwhy95QPPDkDZvSxl1bOa83LtTBHtvDWJqrzjXaHISJlGNt7GYh_b2duY6sXtiFkgRZb7Kz1jaKxPMbRv65qBM_e-1qWLCU3_j-XdIQ8bIQQi0dehXfCBtD5cW7WoxvQcpVyrVE_bRvAL18w"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-28 bg-surface"><div class="flex flex-col w-full pb-6">
+<!-- Segment Switcher Header (Architectural Tabs) -->
+<div class="w-full px-margin-sm pt-space-sm pb-space-xs">
+<div class="p-1 rounded-xl bg-surface-container flex items-center shadow-sm relative">
+<button aria-selected="true" class="flex-1 py-space-sm rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md transition-all duration-300 bg-primary text-on-primary shadow-sm" id="tab-residential-btn" onclick="switchPropertyCategory('residential')">
+<span class="material-symbols-outlined text-[18px]">domain</span>
+<span>Residential Estates</span>
+</button>
+<button aria-selected="false" class="flex-1 py-space-sm rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md transition-all duration-300 text-on-surface-variant hover:text-on-surface" id="tab-industrial-btn" onclick="switchPropertyCategory('industrial')">
+<span class="material-symbols-outlined text-[18px]">factory</span>
+<span>Industrial &amp; Logistics</span>
+</button>
+</div>
+</div>
+<!-- Corridor & Advisory Quick Banner -->
+<section class="px-margin-sm py-space-xs">
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<img alt="Tumkur Realtors Official Advisory" class="w-10 h-10 rounded-full object-cover shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCm5-zlY9swhUcmjpKLdnV2kHWy6DY06pnAsceiepJ9ln-zp1X35SgFmW6H4IY-MttkrubB_0dNeG84esHEkYk-UmQ6nIYlNG4rCkPAyjlxxQdz7ds_Evi3LSxa8wWLjO3DwU2-egKAwW7I6vfXl8jPZy873xPNS5Y3HyErnX5ihX9VK5cZeft-uqqA2EJK8n3rm8iOS3XLioUFnix6Ij31kDIDYlCVG39FFtKjXBd6arshuK6rxghY"/>
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Prime Tumakuru Hub</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Direct verification &amp; TUDA / KIADB clearance</p>
+</div>
+</div>
+<a aria-label="Call Advisory Desk" class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary active:scale-95 transition-transform shrink-0" href="tel:7204711699">
+<span class="material-symbols-outlined text-[20px]">phone_in_talk</span>
+</a>
+</div>
+</section>
+<!-- ================= RESIDENTIAL VIEW CONTAINER ================= -->
+<div class="flex flex-col w-full transition-opacity duration-300" id="residential-view">
+<!-- Filter Chips Horizontal Reel -->
+<div class="w-full overflow-x-auto no-scrollbar px-margin-sm py-space-sm flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 shadow-sm">
+        All Residential
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Approved Layout Plots
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Independent Houses
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Luxury Duplex Villas
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Ready Apartments
+      </button>
+</div>
+<!-- Active Region Micro-Navigator -->
+<div class="px-margin-sm pb-space-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar text-outline">
+<span class="font-label-overline text-label-overline uppercase text-secondary font-bold shrink-0">Sectors:</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Kyatsandra</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Batawadi</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Shettihalli</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Siddaganga Ext</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">SS Puram</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Kunigal Rd</span>
+</div>
+<!-- Residential Listings Section -->
+<div class="px-margin-sm py-space-sm flex flex-col gap-space-md">
+<!-- Residential Card 1: Villa Plots -->
+<article class="w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Gated community villa plot development in Tumakuru, wide asphalted avenues, underground electricity channels, modern tree-lined kerbs, sunlit morning ambience with landscaped parks in warm natural tones and clean architectural layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeqNc8JuVklsrKop31sysIBMyFYiSn0jQx-b1anhbu8fGIoIeBPbIRqjiiNApZa1PdiDHzDjlxkVwvs8WGTWtw2cczfs8ymzVIGpc_PYdjp0DIMEBCK48B1HnJ8TZRGT7sG3Ft4y8gy1XLINM0yQ-k_SdbrQgej5JEDmkaAZiAs_eEVPhJO90vuXIwwL1bp3XfGIkTlgknc7fWOUaLdYZoUEE7hqQtwBmTXd0VLuE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded bg-surface/90 backdrop-blur-md text-secondary font-label-md text-label-md font-bold shadow-sm">
+              TUDA Approved
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur-md text-on-primary font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">verified</span>
+              Clear Title
+            </span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-tertiary-fixed uppercase font-bold tracking-widest">Villa Plots</span>
+<p class="font-headline-sm text-headline-sm text-on-primary font-bold drop-shadow-sm">₹2,400 <span class="text-body-sm font-normal text-on-primary/90">/ sq.ft onwards</span></p>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container-highest/90 text-on-surface font-label-overline text-label-overline uppercase">
+              Immediate Khata
+            </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">30x40 &amp; 30x50 Villa Plots</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+              Kyatsandra Green Valley, Tumakuru
+            </p>
+</div>
+<!-- Feature Grid -->
+<div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">add_road</span>
+<span class="font-body-sm text-body-sm">Asphalted 40ft Roads</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">water_drop</span>
+<span class="font-body-sm text-body-sm">Underground Drainage</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">park</span>
+<span class="font-body-sm text-body-sm">Park &amp; Children's Play</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">electric_bolt</span>
+<span class="font-body-sm text-body-sm">Underground Cabling</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<a class="flex-1 h-11 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-1.5 font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hi%20Tumkur%20Realtors,%20I%20am%20interested%20in%2030x40%20and%2030x50%20Villa%20Plots%20at%20Kyatsandra" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+              WhatsApp Enquiry
+            </a>
+<button class="px-space-md h-11 bg-surface-container hover:bg-surface-container-high rounded-lg text-primary font-label-md text-label-md font-bold active:scale-95 transition-all" onclick="showPropertyDetails('Kyatsandra Green Valley Plot', 'TUDA Approved residential sites ready for construction. Bank loan available from SBI, HDFC and Canara Bank. Clear A-Khata transfer assistance guaranteed.')">
+              View Details
+            </button>
+</div>
+</div>
+</article>
+<!-- Residential Card 2: Shettihalli Villa -->
+<article class="w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Architectural modern duplex villa in Karnataka, warm textured stone wall accents, floor-to-ceiling glass windows, ambient warm evening veranda lighting, landscaped car porch and manicured tropical entry courtyard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWXMOGp4YYAUV4-t8hMEnDMVH_CZeC4CabFxTlkKCjvXSsyvJUReVYzXsTWmpqyly8LBfB1hfUuGdJlrHA8UgFX6iF8XKmsMX1AlYtgGjwIlQVm3AbhfoRJNJrBBWc3-dapoRvSOIC80uQuoDx8hPIogZ81oTxFAgwWqdWwxta4uR-L6cJ2oN1b2IVV3-pqgeuIdnCOsSF5iPj8lLRg1aeGrxmfkYpaKi8Pwy3Sjg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded bg-surface/90 backdrop-blur-md text-secondary font-label-md text-label-md font-bold shadow-sm">
+              Ready to Occupy
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur-md text-on-primary font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">verified</span>
+              100% Vaastu
+            </span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-tertiary-fixed uppercase font-bold tracking-widest">Duplex Villa</span>
+<p class="font-headline-sm text-headline-sm text-on-primary font-bold drop-shadow-sm">₹92 Lakhs <span class="text-body-sm font-normal text-on-primary/90">All Inclusive</span></p>
+</div>
+<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-overline text-label-overline uppercase font-bold">
+              Premium Build
+            </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">3 BHK Contemporary Duplex Villa</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+              Shettihalli Ring Road, Tumakuru
+            </p>
+</div>
+<div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">square_foot</span>
+<span class="font-body-sm text-body-sm">1800 sq.ft Built-up</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">kitchen</span>
+<span class="font-body-sm text-body-sm">Custom Modular Kitchen</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">directions_car</span>
+<span class="font-body-sm text-body-sm">Covered Car Porch</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">balcony</span>
+<span class="font-body-sm text-body-sm">Private Terrace Deck</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<a class="flex-1 h-11 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-1.5 font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hi%20Tumkur%20Realtors,%20I%20want%20to%20schedule%20an%20inspection%20for%203%20BHK%20Duplex%20Villa%20at%20Shettihalli%20Ring%20Road" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+              WhatsApp Enquiry
+            </a>
+<button class="px-space-md h-11 bg-surface-container hover:bg-surface-container-high rounded-lg text-primary font-label-md text-label-md font-bold active:scale-95 transition-all" onclick="showPropertyDetails('3 BHK Shettihalli Villa', 'Architectural excellence with premium Teak woodwork, modular fittings, 24-hr Cauvery water + dedicated borewell, and proximity to National Highway 48 bypass.')">
+              View Details
+            </button>
+</div>
+</div>
+</article>
+<!-- Residential Card 3: Siddaganga Bungalow -->
+<article class="w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Luxury architectural residence with Italian marble entrance, cantilevered roofline, minimalist exterior landscaping, warm ambient downlighting, private courtyard garden in prime Tumakuru residential enclave." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc_qj_SkvTlSgjQ5acIMr5H2Jp6ROPaoLZ1UNs2uVTx3Gcxf65yxOPcpRgh8MaVNPomZalPVynJqO4EUnS2U4wgWWSjbhYqMGPKT93zV0b2FHTKoFrbCj68MUt496MylZ9WkzAtBfOVqEN2TB2p6Lrlibk4kMQktIJQS3LNadefA90xyuVX9QPE1CldlNeR-8RLrCmHB8z81KJyzsnPfEbWh28ny5IO53-NwKS5o4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded bg-surface/90 backdrop-blur-md text-secondary font-label-md text-label-md font-bold shadow-sm">
+              Luxury Estate
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur-md text-on-primary font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">verified</span>
+              Private Ownership
+            </span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-tertiary-fixed uppercase font-bold tracking-widest">Architectural Bungalow</span>
+<p class="font-headline-sm text-headline-sm text-on-primary font-bold drop-shadow-sm">₹1.45 Cr <span class="text-body-sm font-normal text-on-primary/90">Negotiable</span></p>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container-highest/90 text-on-surface font-label-overline text-label-overline uppercase">
+              Exclusive
+            </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">4 BHK Modern Bungalow</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+              Near Siddaganga Matha Enclave, Tumakuru
+            </p>
+</div>
+<div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">crop_square</span>
+<span class="font-body-sm text-body-sm">2400 sq.ft Land Plot</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">diamond</span>
+<span class="font-body-sm text-body-sm">Imported Italian Marble</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">deck</span>
+<span class="font-body-sm text-body-sm">Private Terrace Garden</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">solar_power</span>
+<span class="font-body-sm text-body-sm">Solar Integrated &amp; EV</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<a class="flex-1 h-11 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-1.5 font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hi%20Tumkur%20Realtors,%20I%20require%20details%20and%20private%20tour%20for%204%20BHK%20Bungalow%20near%20Siddaganga%20Matha" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+              WhatsApp Enquiry
+            </a>
+<button class="px-space-md h-11 bg-surface-container hover:bg-surface-container-high rounded-lg text-primary font-label-md text-label-md font-bold active:scale-95 transition-all" onclick="showPropertyDetails('4 BHK Siddaganga Enclave Bungalow', 'Distinguished residence featuring expansive double-height ceilings, Italian Botticino marble flooring, premium Kohler sanitaryware, home theater lounge, and landscaped private courtyard.')">
+              View Details
+            </button>
+</div>
+</div>
+</article>
+</div>
+</div>
+<!-- ================= INDUSTRIAL VIEW CONTAINER ================= -->
+<div class="hidden flex-col w-full transition-opacity duration-300" id="industrial-view">
+<!-- Filter Chips Horizontal Reel -->
+<div class="w-full overflow-x-auto no-scrollbar px-margin-sm py-space-sm flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 shadow-sm">
+        All Industrial
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        KIADB Industrial Land
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Commercial Plots
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Factory Ready Sheds
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 active:bg-surface-container-high">
+        Logistics / Warehouses
+      </button>
+</div>
+<!-- Active Region Micro-Navigator -->
+<div class="px-margin-sm pb-space-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar text-outline">
+<span class="font-label-overline text-label-overline uppercase text-secondary font-bold shrink-0">Nodes:</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Vasanthanarasapura (Ph 1, 2, 3)</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Antharasanahalli</span>
+<span>•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">NH-48 Expressway</span>
+</div>
+<!-- CBIC Corridor Strategic Card -->
+<section class="px-margin-sm py-space-xs">
+<div class="p-space-md rounded-xl bg-primary text-on-primary shadow-md relative overflow-hidden">
+<div class="relative z-10 flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-surface/20 backdrop-blur text-tertiary-fixed font-label-overline text-label-overline uppercase font-bold tracking-wider">
+              Mega Growth Corridor
+            </span>
+<span class="font-label-md text-label-md text-on-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">trending_up</span> CBIC Tumakuru Node
+            </span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-primary font-bold">Chennai-Bengaluru-Mumbai Industrial Hub</h4>
+<p class="font-body-sm text-body-sm text-on-primary/80">
+            Direct access to Japanese Industrial Township (JIT), national freight rail connectivity, and multi-lane expressway logistics with heavy subsidies for greenfield manufacturing.
+          </p>
+<div class="pt-space-xs grid grid-cols-3 gap-space-xs text-center">
+<div class="p-space-xs rounded bg-surface/10 backdrop-blur">
+<p class="font-headline-sm text-headline-sm text-tertiary-fixed font-bold leading-none">60 min</p>
+<span class="font-label-overline text-label-overline text-on-primary/70 uppercase">Bengaluru Airport</span>
+</div>
+<div class="p-space-xs rounded bg-surface/10 backdrop-blur">
+<p class="font-headline-sm text-headline-sm text-tertiary-fixed font-bold leading-none">66 kV</p>
+<span class="font-label-overline text-label-overline text-on-primary/70 uppercase">Dedicated Power</span>
+</div>
+<div class="p-space-xs rounded bg-surface/10 backdrop-blur">
+<p class="font-headline-sm text-headline-sm text-tertiary-fixed font-bold leading-none">100%</p>
+<span class="font-label-overline text-label-overline text-on-primary/70 uppercase">Clear Allotment</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Industrial Listings Section -->
+<div class="px-margin-sm py-space-sm flex flex-col gap-space-md">
+<!-- Industrial Card 1: 2 Acre KIADB Plot -->
+<article class="w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Wide expansive industrial parcel in Karnataka with wide container freight roads, electrical transmission grid towers in distance, level red soil gradient, clear engineering survey markers, bright open daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBB78RmXROQoCKN7roYhvD1ugpDUzzBmS0O21xYjh9FqwCmVxdvPJWrQazpA8EZOfzwSK95qrD2oz_F9KurAnngHoDF8yJq2ULbIfZi2Fxn-y_HfayKs2XR9bYx_7_jT3TjR4AQeAtuAmYU0-D9f_IfTx82tX6vySqsBmW1s9ZcdLonfbNkFKxS8n6X5gfsI_jvJgPa21EFI9KbpnfWQYAwXIJypXZvBpkOwwom9Z8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded bg-surface/90 backdrop-blur-md text-secondary font-label-md text-label-md font-bold shadow-sm">
+              KIADB Allotted
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur-md text-on-primary font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">verified</span>
+              Heavy Industrial
+            </span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-tertiary-fixed uppercase font-bold tracking-widest">Industrial Land</span>
+<p class="font-headline-sm text-headline-sm text-on-primary font-bold drop-shadow-sm">₹1.85 Cr <span class="text-body-sm font-normal text-on-primary/90">Total Outlay</span></p>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container-highest/90 text-on-surface font-label-overline text-label-overline uppercase">
+              Phase 2 Node
+            </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">2.0 Acre KIADB Industrial Plot</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+              Vasanthanarasapura Phase 2, Tumakuru
+            </p>
+</div>
+<div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">power</span>
+<span class="font-body-sm text-body-sm">Substation Proximity</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">forklift</span>
+<span class="font-body-sm text-body-sm">60ft Container Road</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">water_drop</span>
+<span class="font-body-sm text-body-sm">KIADB Water Pipeline</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">precision_manufacturing</span>
+<span class="font-body-sm text-body-sm">Engineering / Pharma</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<a class="flex-1 h-11 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-1.5 font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hi%20Tumkur%20Realtors,%20I%20am%20in的双quired%20about%20the%202.0%20Acre%20KIADB%20Plot%20in%20Vasanthanarasapura%20Phase%202" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+              WhatsApp Enquiry
+            </a>
+<button class="px-space-md h-11 bg-surface-container hover:bg-surface-container-high rounded-lg text-primary font-label-md text-label-md font-bold active:scale-95 transition-all" onclick="showPropertyDetails('2.0 Acre KIADB Industrial Plot', 'Zoned for general and heavy engineering, fabrication, and pharma formulation. Clear industrial sanction, 99-year lease transfer, zero boundary disputes with prompt registration support.')">
+              View Details
+            </button>
+</div>
+</div>
+</article>
+<!-- Industrial Card 2: 25,000 sq.ft Warehouse -->
+<article class="w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Modern pre-engineered industrial steel warehouse shed, high ceiling truss structure with multiple hydraulic loading bays, logistics container trucks parked outside on smooth concrete tarmac, bright industrial facility." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvMrSzATALna2qNu2eIfxI5HsMTgLFSnsEqURBC7XjNQhqRUDYGeYHwWGUwMNALzn4MvfsF9Lx5UlawWeIQ2FiQU4Z1eeW4HsFRjYk5v8safhBIoy_V-MgAeGvb86NfkXLjTLySeIDzA9U-z3cQWGnxlCuPCyIqQi4n8qhQCjd8MW2RvPL52M9Fk37nEk3HPRfvavCs9HCVaWm3F-GAE6sEKiTAa2TgGKPTm1XOBU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded bg-surface/90 backdrop-blur-md text-secondary font-label-md text-label-md font-bold shadow-sm">
+              Highway Frontage
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur-md text-on-primary font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">verified</span>
+              PEB Structure
+            </span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-tertiary-fixed uppercase font-bold tracking-widest">Sale / Lease Available</span>
+<p class="font-headline-sm text-headline-sm text-on-primary font-bold drop-shadow-sm">₹3.2 Cr <span class="text-body-sm font-normal text-on-primary/90">or ₹18/sq.ft Lease</span></p>
+</div>
+<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-overline text-label-overline uppercase font-bold">
+              Ready to Occupy
+            </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">25,000 sq.ft Warehouse Shed</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+              NH-48 Corridor Frontage, Tumakuru
+            </p>
+</div>
+<div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">height</span>
+<span class="font-body-sm text-body-sm">30ft Clear Ceiling</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">local_shipping</span>
+<span class="font-body-sm text-body-sm">4 Dedicated Loading Bays</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">fire_extinguisher</span>
+<span class="font-body-sm text-body-sm">Fire Hydrant Ready</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">security</span>
+<span class="font-body-sm text-body-sm">Guard Cabin &amp; Weighbridge</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<a class="flex-1 h-11 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-1.5 font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hi%20Tumkur%20Realtors,%20I%20am%20interested%20in%20the%2025,000%20sq.ft%20PEB%20Warehouse%20on%20NH-48" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+              WhatsApp Enquiry
+            </a>
+<button class="px-space-md h-11 bg-surface-container hover:bg-surface-container-high rounded-lg text-primary font-label-md text-label-md font-bold active:scale-95 transition-all" onclick="showPropertyDetails('25,000 sq.ft PEB Warehouse', 'Equipped with Laser Screed FM2 flooring, 5T per sq.meter load-bearing capacity, integrated LED high-bay lighting, admin office mezzanine, and 24x7 security post.')">
+              View Details
+            </button>
+</div>
+</div>
+</article>
+<!-- Industrial Card 3: 1.25 Acre Commercial Land -->
+<article class="w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Prime commercial land plot along an active Indian city main arterial avenue with wide four-lane road frontage, glass office buildings in surrounding vicinity, clear boundary markers and high pedestrian and vehicular visibility." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA49ke7WpnW15_Y02QzVaHerWPFJifu6Q1HSGi29vHI2qwnyK7-U2_fCULmDJQIEY5haoRIj_v2WZNbp5Ka3k-LHt5Kn8wTBvIZF9SL8IorytZs9MmAgLkz1Q8XeQIpkdMZ6XjTd0LE9Ind2Wt0QFJvCdJ1YDhzai1zjuP55m5ym3Vy-YetWmn74oBxwCnLg_aWe7QscsVypgyRl5XsmrSe2pG3fXj5SN2ckYBLTkE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded bg-surface/90 backdrop-blur-md text-secondary font-label-md text-label-md font-bold shadow-sm">
+              Commercial Zone
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur-md text-on-primary font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">verified</span>
+              180ft Frontage
+            </span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-tertiary-fixed uppercase font-bold tracking-widest">Commercial Parcel</span>
+<p class="font-headline-sm text-headline-sm text-on-primary font-bold drop-shadow-sm">₹2.65 Cr <span class="text-body-sm font-normal text-on-primary/90">Strategic Value</span></p>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container-highest/90 text-on-surface font-label-overline text-label-overline uppercase">
+              B.H. Road Prime
+            </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">1.25 Acre Commercial Land Parcel</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+              B.H. Road (Bengaluru-Honnavar), Tumakuru
+            </p>
+</div>
+<div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">storefront</span>
+<span class="font-body-sm text-body-sm">Automobile Showroom Fit</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">local_hospital</span>
+<span class="font-body-sm text-body-sm">Hospital / Diagnostic Hub</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">domain</span>
+<span class="font-body-sm text-body-sm">Commercial Complex Ready</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+<span class="font-body-sm text-body-sm">A-Khata Conversion Done</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<a class="flex-1 h-11 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-1.5 font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hi%20Tumkur%20Realtors,%20I%20would%20like%20commercial%20documentation%20for%201.25%20Acre%20B.H.%20Road%20Land" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+              WhatsApp Enquiry
+            </a>
+<button class="px-space-md h-11 bg-surface-container hover:bg-surface-container-high rounded-lg text-primary font-label-md text-label-md font-bold active:scale-95 transition-all" onclick="showPropertyDetails('1.25 Acre B.H. Road Commercial Land', 'Unmatched highway visibility with 180 feet unobstructed road frontage. Perfect investment for retail flagship outlets, hypermarkets, corporate tech campuses or healthcare institutions.')">
+              View Details
+            </button>
+</div>
+</div>
+</article>
+</div>
+</div>
+<!-- Advisory Callout Section -->
+<section class="px-margin-sm pt-space-md">
+<div class="p-space-md rounded-xl bg-surface-container border-l-4 border-secondary flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-secondary font-headline-sm text-headline-sm font-bold">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+<span>Tumkur Advisory Guarantee</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        Every residential plot and industrial allotment listed on Tumkur Realtors is backed by a 30-year Encumbrance Certificate (EC), legal title search report, and complete verification from local authorities.
+      </p>
+<div class="pt-space-xs flex items-center justify-between text-primary font-label-md text-label-md">
+<span>Direct Consultation: <strong>+91 72047 11699</strong></span>
+<a class="underline font-bold text-secondary" href="tel:7204711699">Call Desk</a>
+</div>
+</div>
+</section>
+<!-- Interactive Property Modal -->
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-margin-sm" id="details-modal">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-2xl p-space-lg shadow-xl flex flex-col gap-space-md max-h-[85vh] overflow-y-auto">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-overline text-label-overline text-secondary uppercase font-bold">Property Verification Dossier</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5" id="modal-title">Title</h3>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high" onclick="closePropertyDetails()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center gap-space-sm">
+<img alt="Advisory Logo" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCm5-zlY9swhUcmjpKLdnV2kHWy6DY06pnAsceiepJ9ln-zp1X35SgFmW6H4IY-MttkrubB_0dNeG84esHEkYk-UmQ6nIYlNG4rCkPAyjlxxQdz7ds_Evi3LSxa8wWLjO3DwU2-egKAwW7I6vfXl8jPZy873xPNS5Y3HyErnX5ihX9VK5cZeft-uqqA2EJK8n3rm8iOS3XLioUFnix6Ij31kDIDYlCVG39FFtKjXBd6arshuK6rxghY"/>
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-primary font-bold">TUMKUR REALTORS LEGAL DESK</p>
+<p class="font-label-overline text-label-overline text-on-surface-variant">Title Checked &amp; Verified Listing</p>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed" id="modal-description">
+        Description
+      </p>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<a class="w-full h-12 bg-[#25D366] text-white rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md font-bold active:scale-95 transition-all" href="#" id="modal-whatsapp-link" target="_blank">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+<span>Request Legal Copy on WhatsApp</span>
+</a>
+<a class="w-full h-11 bg-primary text-on-primary rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md font-bold active:scale-95 transition-all" href="tel:7204711699">
+<span class="material-symbols-outlined text-[18px]">call</span>
+<span>Speak Directly with Consultant</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchPropertyCategory(category) {
+    const resBtn = document.getElementById('tab-residential-btn');
+    const indBtn = document.getElementById('tab-industrial-btn');
+    const resView = document.getElementById('residential-view');
+    const indView = document.getElementById('industrial-view');
+
+    if (category === 'residential') {
+      resBtn.className = "flex-1 py-space-sm rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md transition-all duration-300 bg-primary text-on-primary shadow-sm";
+      resBtn.setAttribute('aria-selected', 'true');
+      indBtn.className = "flex-1 py-space-sm rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md transition-all duration-300 text-on-surface-variant hover:text-on-surface";
+      indBtn.setAttribute('aria-selected', 'false');
+
+      resView.classList.remove('hidden');
+      indView.classList.add('hidden');
+    } else {
+      indBtn.className = "flex-1 py-space-sm rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md transition-all duration-300 bg-primary text-on-primary shadow-sm";
+      indBtn.setAttribute('aria-selected', 'true');
+      resBtn.className = "flex-1 py-space-sm rounded-lg flex items-center justify-center gap-space-xs font-label-md text-label-md transition-all duration-300 text-on-surface-variant hover:text-on-surface";
+      resBtn.setAttribute('aria-selected', 'false');
+
+      indView.classList.remove('hidden');
+      resView.classList.add('hidden');
+    }
+  }
+
+  function showPropertyDetails(title, description) {
+    const modal = document.getElementById('details-modal');
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-description').textContent = description;
+    const whatsappUrl = 'https://wa.me/917204711699?text=' + encodeURIComponent('Hi Tumkur Realtors, please share the verified legal documents and brochure for: ' + title);
+    document.getElementById('modal-whatsapp-link').setAttribute('href', whatsappUrl);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closePropertyDetails() {
+    const modal = document.getElementById('details-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script><footer class="w-full bg-surface-container-high px-margin-sm py-space-xl mt-space-xl"><div class="flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><img alt="Tumkur Realtors Logo" class="w-9 h-9 rounded object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrBPDBjElae-0BW38bTY5BansECe52OQbUjH4jmvNKeoOMhY0a-Tr9e8ftLnrkdHZap5cveIeeRt6z-9pWDFxtkoikaEP_Av1ROSyqY4VwAwhy95QPPDkDZvSxl1bOa83LtTBHtvDWJqrzjXaHISJlGNt7GYh_b2duY6sXtiFkgRZb7Kz1jaKxPMbRv65qBM_e-1qWLCU3_j-XdIQ8bIQQi0dehXfCBtD5cW7WoxvQcpVyrVE_bRvAL18w"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary font-bold">TUMKUR REALTORS</span><span class="font-label-overline text-label-overline tracking-[0.15em] text-secondary uppercase">Land &amp; Luxury Property Advisory</span></div></div><p class="font-label-lg text-label-lg font-bold text-on-surface tracking-wide uppercase">EXCEPTIONAL PROPERTIES, EXCEPTIONAL CLIENTS.</p><p class="font-body-sm text-body-sm text-secondary font-semibold italic">Nimma Kanasina Aasti, Namma Javabdari.</p><div class="py-space-xs flex flex-col gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="font-label-overline text-label-overline uppercase text-outline tracking-wider">Advisory Segments</span><div class="flex flex-wrap gap-x-space-md gap-y-space-xs text-on-surface"><a class="hover:text-secondary" data-path="agricultural-properties" href="#">Agricultural Land</a><span>•</span><a class="hover:text-secondary" data-path="residential-properties" href="#">Residential Estates</a><span>•</span><a class="hover:text-secondary" data-path="industrial-properties" href="#">Industrial Parks</a><span>•</span><a class="hover:text-secondary" data-path="sell-your-property" href="#">Sell Property</a></div></div><div class="flex flex-col gap-space-xs pt-space-xs text-on-surface-variant font-body-sm text-body-sm"><div>Phone &amp; WhatsApp: <a class="text-primary font-semibold" href="tel:+917204711699">+91 72047 11699</a></div><div>Advisory Hub: Tumakuru, Karnataka, India</div></div><div class="pt-space-sm flex items-center justify-between text-outline"><p class="font-label-overline text-label-overline">© 2025 TUMKUR REALTORS. ALL RIGHTS RESERVED.</p><div class="flex items-center gap-space-sm"><a class="w-11 h-11 flex items-center justify-center hover:text-primary" href="#"><span class="material-symbols-outlined text-[18px]">share</span></a><a class="w-11 h-11 flex items-center justify-center hover:text-primary" href="#"><span class="material-symbols-outlined text-[18px]">map</span></a></div></div></div></footer></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.06)]" data-active-classes="text-secondary font-semibold"><div class="flex items-center justify-between px-margin-sm py-space-xs gap-space-sm"><a class="flex-1 h-12 bg-[#25D366] hover:bg-[#20ba59] text-white rounded flex items-center justify-center gap-space-xs font-label-lg text-label-lg font-semibold shadow-md active:scale-95 transition-all" href="https://wa.me/917204711699" target="_blank"><span class="material-symbols-outlined text-[20px]">chat</span><span>WhatsApp</span></a><a class="flex-1 h-12 bg-primary hover:bg-surface-tint text-on-primary rounded flex items-center justify-center gap-space-xs font-label-lg text-label-lg font-semibold shadow-md active:scale-95 transition-all" href="tel:+917204711699"><span class="material-symbols-outlined text-[20px]">call</span><span>Call Us</span></a></div><div class="flex justify-around items-center h-14 px-margin-sm"><a class="flex flex-col items-center justify-center w-14 h-12 text-on-surface-variant hover:text-secondary transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-overline text-label-overline mt-0.5">Home</span></a><a class="flex flex-col items-center justify-center w-14 h-12 text-on-surface-variant hover:text-secondary transition-all" data-path="agricultural-properties" href="#"><span class="material-symbols-outlined text-[22px]">agriculture</span><span class="font-label-overline text-label-overline mt-0.5">Agri</span></a><a aria-current="page" class="flex flex-col items-center justify-center w-14 h-12 transition-all text-secondary font-semibold" data-path="residential-properties" href="#"><span class="material-symbols-outlined text-[22px]">domain</span><span class="font-label-overline text-label-overline mt-0.5">Residential</span></a><a class="flex flex-col items-center justify-center w-14 h-12 text-on-surface-variant hover:text-secondary transition-all" data-path="industrial-properties" href="#"><span class="material-symbols-outlined text-[22px]">factory</span><span class="font-label-overline text-label-overline mt-0.5">Industrial</span></a><a class="flex flex-col items-center justify-center w-14 h-12 text-on-surface-variant hover:text-secondary transition-all" data-path="sell-your-property" href="#"><span class="material-symbols-outlined text-[22px]">sell</span><span class="font-label-overline text-label-overline mt-0.5">Sell</span></a></div></nav></body></html>

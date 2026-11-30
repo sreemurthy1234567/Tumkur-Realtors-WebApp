@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Syne:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary-fixed-variant": "#753400", "on-tertiary-container": "#e74680", "on-error-container": "#93000a", "primary-fixed-dim": "#c6c6cc", "surface-tint": "#5d5e63", "on-primary-fixed": "#1a1c20", "inverse-on-surface": "#f2f0ed", "surface-container-lowest": "#ffffff", "outline": "#76777b", "secondary-fixed-dim": "#ffb68b", "secondary-container": "#fc8127", "inverse-surface": "#30312f", "surface-dim": "#dbdad7", "error": "#ba1a1a", "tertiary-fixed": "#ffd9e0", "on-secondary-container": "#602a00", "on-background": "#1b1c1a", "primary-container": "#1a1c20", "background": "#fbf9f6", "on-tertiary": "#ffffff", "inverse-primary": "#c6c6cc", "surface-container-low": "#f5f3f0", "on-tertiary-fixed": "#3f001a", "on-tertiary-fixed-variant": "#8f0043", "surface-bright": "#fbf9f6", "on-error": "#ffffff", "secondary-fixed": "#ffdbc9", "on-primary": "#ffffff", "outline-variant": "#c6c6cb", "on-surface-variant": "#45474b", "on-secondary-fixed": "#321200", "on-surface": "#1b1c1a", "surface-container": "#efeeeb", "secondary": "#994600", "tertiary-fixed-dim": "#ffb1c4", "surface": "#fbf9f6", "surface-container-high": "#eae8e5", "on-primary-fixed-variant": "#45474b", "on-secondary": "#ffffff", "surface-container-highest": "#e4e2df", "error-container": "#ffdad6", "on-primary-container": "#828489", "primary": "#000000", "tertiary": "#000000", "tertiary-container": "#3f001a", "primary-fixed": "#e2e2e8", "surface-variant": "#e4e2df" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "margin": "4rem", "gutter-mobile": "1rem", "space-xs": "0.25rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xl": "3rem", "space-lg": "1.75rem", "gutter": "1.5rem" }, "fontFamily": { "headline-xl-mobile": ["Syne"], "headline-lg-mobile": ["Syne"], "body-sm": ["Plus Jakarta Sans"], "headline-sm": ["Syne"], "label-md": ["Outfit"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-caps": ["Outfit"], "headline-md": ["Syne"], "headline-lg": ["Syne"], "headline-xl": ["Syne"], "label-sm": ["Outfit"] }, "fontSize": { "headline-xl-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-lg": ["18px", { "lineHeight": "30px", "fontWeight": "400" }], "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.18em", "fontWeight": "600" }], "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }] } } } }</script></head><body class="bg-background font-body-md text-on-surface min-h-screen selection:bg-secondary-fixed selection:text-on-secondary-fixed"><aside class="fixed left-0 top-0 h-screen w-72 bg-primary-container z-50 flex flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm"><img alt="Tumkur Realtors Logo" class="w-9 h-9 rounded-full object-cover shadow-[0_1px_8px_rgba(0,0,0,0.04)]" src="https://lh3.googleusercontent.com/aida/ALJJyrBPDBjElae-0BW38bTY5BansECe52OQbUjH4jmvNKeoOMhY0a-Tr9e8ftLnrkdHZap5cveIeeRt6z-9pWDFxtkoikaEP_Av1ROSyqY4VwAwhy95QPPDkDZvSxl1bOa83LtTBHtvDWJqrzjXaHISJlGNt7GYh_b2duY6sXtiFkgRZb7Kz1jaKxPMbRv65qBM_e-1qWLCU3_j-XdIQ8bIQQi0dehXfCBtD5cW7WoxvQcpVyrVE_bRvAL18w"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface tracking-tight leading-none">Tumkur Realtors</span><span class="font-label-caps text-label-caps text-secondary-container mt-1">CMS EXECUTIVE</span></div></div><p class="font-label-sm text-label-sm text-on-primary-container leading-relaxed">Exceptional Properties, Exceptional Clients</p><div class="flex items-center mt-space-xs"><span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container/10 text-surface-dim font-label-caps text-label-caps"><span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>SUPER ADMIN</span></div></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-caps text-label-caps text-on-primary-container tracking-widest uppercase">Operations</span><nav class="mt-space-xs flex flex-col gap-0.5" data-active-classes="bg-surface text-on-surface font-semibold shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span>Dashboard</a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="manage-properties" href="#"><span class="material-symbols-outlined text-[18px]">real_estate_agent</span>Manage Properties</a><a aria-current="page" class="flex items-center gap-3 px-space-sm py-2 rounded-xl transition-colors bg-surface text-on-surface font-semibold shadow-[0_1px_8px_rgba(0,0,0,0.04)]" data-path="add-new-property" href="#"><span class="material-symbols-outlined text-[18px]">add_business</span>Add New Property</a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="property-categories" href="#"><span class="material-symbols-outlined text-[18px]">category</span>Property Categories</a></nav></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-caps text-label-caps text-on-primary-container tracking-widest uppercase">CRM &amp; Leads</span><nav class="mt-space-xs flex flex-col gap-0.5" data-active-classes="bg-surface text-on-surface font-semibold shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="customer-enquiries" href="#"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[18px]">contact_mail</span>Customer Enquiries</div><span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">12</span></a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="buyer-requirements" href="#"><span class="material-symbols-outlined text-[18px]">travel_explore</span>Buyer Requirements</a></nav></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-caps text-label-caps text-on-primary-container tracking-widest uppercase">Content &amp; Platform</span><nav class="mt-space-xs flex flex-col gap-0.5" data-active-classes="bg-surface text-on-surface font-semibold shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="website-content" href="#"><span class="material-symbols-outlined text-[18px]">edit_note</span>Website Content / CMS</a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="media-library" href="#"><span class="material-symbols-outlined text-[18px]">photo_library</span>Media Library</a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="seo-management" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span>SEO Management</a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="admin-users" href="#"><span class="material-symbols-outlined text-[18px]">manage_accounts</span>Admin Users &amp; Roles</a><a class="flex items-center gap-3 px-space-sm py-2 rounded-xl text-primary-fixed-dim hover:bg-surface-container-high/10 hover:text-surface transition-colors font-body-sm text-body-sm" data-path="website-settings" href="#"><span class="material-symbols-outlined text-[18px]">tune</span>Website Settings</a></nav></div></div><div class="p-space-md mx-space-md mb-space-md rounded-xl bg-inverse-surface/40 flex items-center justify-between"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary-container text-[20px]">shield_person</span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-surface font-semibold">Tumkur Core v2.4</span><span class="font-label-caps text-label-caps text-on-primary-container">Encrypted Vault</span></div></div><a class="text-primary-fixed-dim hover:text-surface transition-colors" data-path="login" href="#"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input class="w-full bg-surface-container-low pl-10 pr-4 py-2 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-colors" placeholder="Search properties, enquiry ID, taluk, phone..." type="search"/></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container font-label-caps text-label-caps text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-secondary-container"></span>Live CMS Sync Active</div><a class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors font-label-md text-label-md" href="#"><span class="material-symbols-outlined text-secondary-container text-[18px]">support_agent</span><span class="hidden sm:inline">WhatsApp Desk</span></a><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span></button><a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-secondary-container to-on-tertiary-container text-on-primary font-label-md text-label-md font-semibold shadow-[0_1px_8px_rgba(0,0,0,0.04)] hover:opacity-95 transition-opacity" data-path="add-new-property" href="#"><span class="material-symbols-outlined text-[18px]">add</span>New Property</a><div class="flex items-center gap-2.5 pl-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover shadow-[0_1px_8px_rgba(0,0,0,0.04)]" src="https://lh3.googleusercontent.com/aida/ALJJyrBPDBjElae-0BW38bTY5BansECe52OQbUjH4jmvNKeoOMhY0a-Tr9e8ftLnrkdHZap5cveIeeRt6z-9pWDFxtkoikaEP_Av1ROSyqY4VwAwhy95QPPDkDZvSxl1bOa83LtTBHtvDWJqrzjXaHISJlGNt7GYh_b2duY6sXtiFkgRZb7Kz1jaKxPMbRv65qBM_e-1qWLCU3_j-XdIQ8bIQQi0dehXfCBtD5cW7WoxvQcpVyrVE_bRvAL18w"/><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">Director Desk</span><span class="font-label-caps text-label-caps text-on-surface-variant">Super Admin</span></div><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div></header><main class="relative pt-16 bg-surface min-h-[calc(100vh-4rem)] px-gutter py-space-lg w-full"><div class="flex flex-col w-full">
+<!-- Sticky Context & Action Command Bar -->
+<div class="sticky top-16 z-30 -mx-gutter px-gutter py-3 bg-surface/90 backdrop-blur-xl shadow-sm flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-col gap-0.5">
+<nav class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<a class="hover:text-primary transition-colors" href="#">Dashboard</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Manage Properties</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-semibold">Add New Property</span>
+</nav>
+<div class="flex items-center gap-3">
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Create &amp; Publish Property Listing</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container/15 text-secondary-container font-label-caps text-label-caps">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
+          Auto-saved as Draft (2 mins ago)
+        </span>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+<span>Preview on Live Website</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-highest hover:bg-surface-dim text-on-surface transition-colors font-label-md text-label-md font-semibold" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+<span>Save as Draft</span>
+</button>
+<button class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-secondary-container to-on-tertiary-container text-on-primary font-label-md text-label-md font-bold shadow-md hover:opacity-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+<span>Publish to Website Now</span>
+</button>
+</div>
+</div>
+<!-- Stage Step Anchor Navigator -->
+<div class="mt-4 flex items-center justify-between gap-2 overflow-x-auto pb-1">
+<div class="flex items-center gap-2 min-w-max">
+<a class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-sm" href="#sec-basic">
+<span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-label-caps text-label-caps font-bold">1</span>
+<span>Basic Details</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" href="#sec-specs">
+<span class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps font-semibold">2</span>
+<span>Agricultural Specifications</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" href="#sec-pricing">
+<span class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps font-semibold">3</span>
+<span>Pricing &amp; Terms</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" href="#sec-media">
+<span class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps font-semibold">4</span>
+<span>Media &amp; Gallery</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" href="#sec-legal">
+<span class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps font-semibold">5</span>
+<span>Legal &amp; Title Audit</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" href="#sec-controls">
+<span class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps font-semibold">6</span>
+<span>Display Controls</span>
+</a>
+</div>
+<div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/60 font-label-caps text-label-caps text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+<span>KYC &amp; RTC Mandatory</span>
+</div>
+</div>
+<!-- Master Editorial 12-Column Grid -->
+<form class="mt-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" onsubmit="event.preventDefault();">
+<!-- Primary Form Column (8 Cols) -->
+<div class="xl:col-span-8 flex flex-col gap-6">
+<!-- SECTION 1: Basic Information -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-6" id="sec-basic">
+<div class="flex items-start justify-between gap-4">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Step 01 / Dossier Foundation</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Basic Property Information</h2>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">lock</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Listing ID:</span>
+<span class="font-bold text-on-surface">TR-AG-109</span>
+</div>
+</div>
+<!-- Category Visual Radio Selection -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Select Asset Category</label>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+<!-- Agricultural Farmland (Selected) -->
+<label class="relative flex flex-col p-4 rounded-xl cursor-pointer transition-all bg-surface-container-low shadow-sm">
+<input checked="" class="sr-only peer" name="category" type="radio" value="agricultural"/>
+<div class="peer-checked:hidden absolute inset-0 rounded-xl pointer-events-none"></div>
+<div class="hidden peer-checked:block absolute inset-0 rounded-xl bg-secondary-container/10 pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">agriculture</span>
+</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">check_circle</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[16px] leading-tight">Agricultural &amp; Farmland</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Plantations, orchards, red soil tracts &amp; estates</span>
+</label>
+<!-- Residential Plot / Villa -->
+<label class="relative flex flex-col p-4 rounded-xl cursor-pointer transition-all bg-surface-container-low hover:bg-surface-container">
+<input class="sr-only peer" name="category" type="radio" value="residential"/>
+<div class="peer-checked:hidden absolute inset-0 rounded-xl pointer-events-none"></div>
+<div class="hidden peer-checked:block absolute inset-0 rounded-xl bg-secondary-container/10 pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[22px]">villa</span>
+</span>
+<span class="w-4 h-4 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[16px] leading-tight">Residential Plot / Villa</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">TUDA layouts, gated enclaves &amp; townhouses</span>
+</label>
+<!-- Industrial / KIADB -->
+<label class="relative flex flex-col p-4 rounded-xl cursor-pointer transition-all bg-surface-container-low hover:bg-surface-container">
+<input class="sr-only peer" name="category" type="radio" value="industrial"/>
+<div class="peer-checked:hidden absolute inset-0 rounded-xl pointer-events-none"></div>
+<div class="hidden peer-checked:block absolute inset-0 rounded-xl bg-secondary-container/10 pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[22px]">factory</span>
+</span>
+<span class="w-4 h-4 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[16px] leading-tight">Industrial / KIADB Hubs</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Vasanthanarasapura, warehouse &amp; manufacturing</span>
+</label>
+</div>
+</div>
+<!-- Property Title -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>Listing Headline / Title</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">68 / 120 Characters</span>
+</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low focus:bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none transition-colors" placeholder="e.g. 15-Acre Organic Areca Nut &amp; Sweet Water Coconut Plantation" type="text" value="15-Acre Organic Areca Nut &amp; Sweet Water Coconut Plantation"/>
+</div>
+<!-- Subcategory Multi-select Pills -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Specialized Sub-Attributes</label>
+<div class="flex flex-wrap gap-2">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-primary font-label-md text-label-md font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Coconut Plantation</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-primary font-label-md text-label-md font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Areca Nut</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-primary font-label-md text-label-md font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Farmhouse</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-primary font-label-md text-label-md font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Borewell</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Drip Irrigation</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Timber / Teak</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Solar Powered</span>
+</button>
+</div>
+</div>
+<!-- Geography / Micro-Market split -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Taluk / Micro-Market</label>
+<div class="relative">
+<select class="w-full appearance-none px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors pr-10">
+<option selected="" value="gubbi">Gubbi Taluk</option>
+<option value="tiptur">Tiptur Taluk</option>
+<option value="kunigal">Kunigal Taluk</option>
+<option value="tumakuru_rural">Tumakuru Rural</option>
+<option value="sira">Sira Taluk</option>
+<option value="koratagere">Koratagere Taluk</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[20px]">unfold_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Village / Hobli / Landmark</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors" type="text" value="Near C.S. Pura Hobli, 4 km from State Highway 33"/>
+</div>
+</div>
+<!-- Rich Text Narrative Editor -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Editorial Architectural Narrative</label>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Markdown Supported</span>
+</div>
+<div class="rounded-xl overflow-hidden bg-surface-container-low">
+<div class="flex items-center gap-1 p-2 bg-surface-container border-b-0">
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">format_bold</span></button>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">format_italic</span></button>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">format_underlined</span></button>
+<span class="w-px h-4 bg-outline-variant mx-1"></span>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">format_list_bulleted</span></button>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">format_list_numbered</span></button>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">format_quote</span></button>
+<span class="w-px h-4 bg-outline-variant mx-1"></span>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">link</span></button>
+<button class="p-1.5 rounded-lg hover:bg-surface text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[18px]">table</span></button>
+<div class="ml-auto flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-secondary-container">Word Count: 142</span>
+</div>
+</div>
+<textarea class="w-full p-4 bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none transition-colors resize-y leading-relaxed" rows="4">A private, meticulously maintained 15-acre commercial agricultural plantation located in the prized Gubbi agrarian belt. The estate boasts established yielding areca palms and hybrid coconuts nurtured with deep red organic loam. Engineered with 4 dedicated high-yield borewells, underground automated drip lines, and independent transformer infrastructure, this asset guarantees consistent agro-yields with immediate cash flow suitability.</textarea>
+</div>
+</div>
+</section>
+<!-- SECTION 2: Category Specifications -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-6" id="sec-specs">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Step 02 / Agrarian Agronomics</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Agricultural Farmland Specifications</h2>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-label-caps">Soil &amp; Irrigation Matrix</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Acreage Inputs -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Total Land Extent</label>
+<div class="grid grid-cols-2 gap-2">
+<div class="relative">
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="number" value="15"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-caps text-label-caps text-on-surface-variant">Acres</span>
+</div>
+<div class="relative">
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="number" value="20"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-caps text-label-caps text-on-surface-variant">Guntas</span>
+</div>
+</div>
+</div>
+<!-- Road Access -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Road Frontage &amp; Width</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="30ft Tar Road Frontage with 650m Boundary Span"/>
+</div>
+<!-- Soil Profile -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Soil Composition &amp; Drainage</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="Deep Red Fertile Loam with rich organic humus &amp; zero salinity"/>
+</div>
+<!-- Tree Census Breakdown -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Tree Census Yielding Data</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="1,800 Areca (yielding) · 450 Tall Coconut · 40 Badami Mango"/>
+</div>
+<!-- Water Source -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Water Resources &amp; Aquifers</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="4 Active Borewells (3.5-inch continuous discharge) + Submersible pumps"/>
+</div>
+<!-- Power Source -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Power &amp; Transformer Station</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="63 KVA Dedicated Transformer with authorized free 3-phase power"/>
+</div>
+</div>
+<!-- Infrastructure Built -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Site Infrastructure &amp; Structures</label>
+<input class="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="2BHK Architectural Farmhouse, 2 Labor Quarters, Fully Drip-irrigated, Granite stone pillar perimeter fencing"/>
+</div>
+</section>
+<!-- SECTION 3: Pricing & Commercials -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-6" id="sec-pricing">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Step 03 / Commercial Valuation</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Pricing &amp; Transaction Terms</h2>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary-container font-label-caps text-label-caps font-bold">Live Calculator Synced</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Price per Acre</label>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-headline-sm text-headline-sm text-on-surface-variant">₹</span>
+<input class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="text" value="35,00,000"/>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Total Calculated Asset Value</label>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-headline-sm text-headline-sm text-secondary-container">₹</span>
+<input class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-surface-container font-headline-sm text-headline-sm text-secondary-container font-bold focus:outline-none cursor-not-allowed" readonly="" type="text" value="5,42,50,000"/>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Commercial Negotiation Terms</label>
+<div class="relative">
+<select class="w-full appearance-none px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none pr-10">
+<option selected="" value="slight">Slightly Negotiable</option>
+<option value="fixed">Fixed Price - Non Negotiable</option>
+<option value="prompt">Prompt Settlement Rebate</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[20px]">unfold_more</span>
+</div>
+</div>
+</div>
+<!-- Valuation Breakdown Pill Metric Card -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">calculate</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Acquisition Formula</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">(15 Acres × ₹35L) + (20 Guntas × ₹87,500) = ₹5.425 Cr</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface text-on-surface font-label-caps text-label-caps">Stamp Duty Est: ₹36.2 Lakh</span>
+<span class="px-2.5 py-1 rounded-full bg-surface text-on-surface font-label-caps text-label-caps">Registration: ₹5.4 Lakh</span>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Media Uploader & Video -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-6" id="sec-media">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Step 04 / Visual Curation</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">High-Definition Media &amp; Drone Video</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Recommended 16:9 Aspect Ratio</span>
+</div>
+<!-- Modern Architectural Drag & Dropzone -->
+<div class="relative p-8 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col items-center justify-center text-center cursor-pointer">
+<input class="absolute inset-0 opacity-0 cursor-pointer" multiple="" type="file"/>
+<div class="w-14 h-14 rounded-2xl bg-surface flex items-center justify-center text-secondary-container shadow-sm mb-3">
+<span class="material-symbols-outlined text-[32px]">cloud_upload</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[18px]">Drag &amp; Drop Architectural Assets</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm mt-1">RAW or JPG, PNG images up to 25MB each. High dynamic range landscape photography favored.</p>
+<button class="mt-4 px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md" type="button">Browse Local Drive</button>
+</div>
+<!-- Thumbnail Gallery with Grip & Badges -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<!-- Thumbnail 1 (Featured) -->
+<div class="relative group rounded-xl overflow-hidden bg-surface-container aspect-[4/3] shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Expansive panoramic view of an organic areca nut and lush coconut plantation under morning golden sunlight in Tumakuru, Karnataka, deep red soil visible with lush green canopy and clean drainage trenches" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCv16p3Wnyn-edMJf7mFi8sqSLQC-i2fOZo4loH57y60wshDHF33Dvzr7LI3a64R9lDlcz-ut3c8HD4lr6BQnvBBA4vNELmVr1b5FSIjmcm5gcOU3BukWwfOw0Q8vGKhBxPTc0zWQuNhKQChS2RHELdESGK55ehc9o03lN2bHv3MCbBrHJAvRK19unr-46iOmy4TDR9CmHSUIGmmm77X7vDeZKxUFWSiHb0GyKBBzI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-caps text-label-caps font-bold">PRIMARY COVER</span>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-on-primary">
+<span class="material-symbols-outlined text-[18px] cursor-grab">drag_indicator</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded-full bg-black/40 hover:bg-black text-white" type="button"><span class="material-symbols-outlined text-[14px]">crop</span></button>
+<button class="p-1 rounded-full bg-error text-white" type="button"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+</div>
+<!-- Thumbnail 2 -->
+<div class="relative group rounded-xl overflow-hidden bg-surface-container aspect-[4/3] shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Close up architectural detail of an elegant modern 2BHK farmhouse in a rural Karnataka plantation estate, granite stone pillars, clay tile overhang, warm afternoon light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1hoeKHlhMpfRQrsKjUYn9D5aflX4WKoO1tUa1HQ59Vtl8N8SRwAiOjm-x2tBYxhRxCXm-aL87tcPC1TNG-wjMmz8-VDZYrrnsAbwRbf2F7oL1Ld9-m5T9GPlJ8pb1eXHzr1QkF3Yvou00Xv9YiW6UYg2Jc2JjKVtHYyeO8EfxMhuWPrxks_iB4MJVKBd_Dq1axcPlY2rMb-N5WA3wSyNcpBZ03o-LHvoM1NUhIUc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-on-primary">
+<span class="material-symbols-outlined text-[18px] cursor-grab">drag_indicator</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded-full bg-black/40 hover:bg-black text-white" type="button"><span class="material-symbols-outlined text-[14px]">crop</span></button>
+<button class="p-1 rounded-full bg-error text-white" type="button"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+</div>
+<!-- Thumbnail 3 -->
+<div class="relative group rounded-xl overflow-hidden bg-surface-container aspect-[4/3] shadow-sm">
+<img class="w-full h-full object-cover" data-alt="High output water borewell discharging clean sweet water into an agricultural storage sump surrounded by mature areca palms, sunlight reflecting on pure water stream" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLw39r9CmXDj3aGLJuNGvTA5IlcwQkF7tv0S-WaUmgPsRldtL2kB5XzP6k7X6OutJnx67CLI63NvwXv6kUl1mXq7qH9KNSOQsqYnFa5N4g1qLIOoDSZyVXIeqPlufrOBW7d2fUeKPapXnsSwpkWE6gRjB2AX3_Vq9EG0A288og-4sv3joRujFwQ9kL4Wzws_z10yKSbGUKUbXmS8QfXkwvYU6wWzPAp4fqvRJ1GNQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-on-primary">
+<span class="material-symbols-outlined text-[18px] cursor-grab">drag_indicator</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded-full bg-black/40 hover:bg-black text-white" type="button"><span class="material-symbols-outlined text-[14px]">crop</span></button>
+<button class="p-1 rounded-full bg-error text-white" type="button"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+</div>
+<!-- Add Photo Slot -->
+<div class="rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors aspect-[4/3] flex flex-col items-center justify-center text-on-surface-variant cursor-pointer">
+<span class="material-symbols-outlined text-[28px] text-secondary">add_photo_alternate</span>
+<span class="font-label-sm text-label-sm mt-1 font-medium">Add Angles</span>
+</div>
+</div>
+<!-- YouTube Walkthrough URL -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[18px]">smart_display</span>
+<span>Drone Walkthrough &amp; YouTube Video URL</span>
+</label>
+<div class="relative">
+<input class="w-full pl-4 pr-24 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" type="url" value="https://youtube.com/watch?v=tumkur-farm-tour"/>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm" type="button">Verify Link</button>
+</div>
+</div>
+</section>
+<!-- SECTION 5: Legal Verification & Title Audit -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-6" id="sec-legal">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Step 05 / Legal Due Diligence</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Legal Clearance &amp; Document Audit</h2>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px] text-secondary">gavel</span>
+            Advocate Inspected
+          </span>
+</div>
+<!-- Verification Checklist Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<label class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-secondary-container focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">RTC / Pahani 30-Year Audit Verified</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Continuous unbroken title lineage dating from 1994</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-secondary-container focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Single Owner Title Deed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Clear ownership without minor or ancestral partitions</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-secondary-container focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Mutation &amp; Tippani Clear</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Revenue map boundaries cross-checked via Taluk Surveyor</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-secondary-container focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">No Encumbrance (EC up to date)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Form 15 issued with nil liabilities or bank liens</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors md:col-span-2">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-secondary-container focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Section 79A/B Clear Status</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Compliant with current Karnataka Land Reforms Amendments for universal buyer eligibility</span>
+</div>
+</label>
+</div>
+</section>
+<!-- SECTION 6: Public Display Controls -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-6" id="sec-controls">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Step 06 / Broadcast Architecture</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Public Display &amp; Syndication Controls</h2>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Toggle 1 -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">view_carousel</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Feature on Homepage Hero Carousel</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Showcase as premium flagship listing to VIP investors</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary-container"></div>
+</label>
+</div>
+<!-- Toggle 2 -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">chat</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Show in WhatsApp Quick Broadcast Catalog</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Automatically index in instant PDF &amp; card generator for concierge desk</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary-container"></div>
+</label>
+</div>
+<!-- Toggle 3 -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">mark_email_read</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Allow Direct Public Enquiries</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Enable instant inquiry lead capture modal on the public property page</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary-container"></div>
+</label>
+</div>
+</div>
+</section>
+</div>
+<!-- Inspector & Live Simulation Column (4 Cols) -->
+<div class="xl:col-span-4 flex flex-col gap-6">
+<!-- Publication Checklist & Read-State Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Listing Readiness</span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary-container font-headline-sm text-headline-sm text-[16px]">94%</span>
+</div>
+<!-- Progress Meter -->
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+<div class="bg-gradient-to-r from-secondary-container to-secondary h-full rounded-full" style="width: 94%;"></div>
+</div>
+<div class="flex flex-col gap-2.5 text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">check_circle</span>
+<span>Mandatory Core Meta completed</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">check_circle</span>
+<span>Tree census &amp; water source specified</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">check_circle</span>
+<span>3 High-resolution imagery uploaded</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">check_circle</span>
+<span>Advocate legal verification recorded</span>
+</div>
+<div class="flex items-center gap-2 text-outline">
+<span class="material-symbols-outlined text-[18px]">radio_button_unchecked</span>
+<span>Add Surveyor Lat/Long Pin (Optional)</span>
+</div>
+</div>
+<button class="w-full py-3 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm hover:opacity-95 transition-opacity flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Submit for Partner Review</span>
+</button>
+</div>
+<!-- Real-Time Public Live Card Simulation -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Simulated Public Showcase Card</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">devices</span>
+</div>
+<!-- The Showcase Card (Editorial Monograph Model) -->
+<div class="rounded-xl overflow-hidden bg-surface-container-low shadow-sm flex flex-col">
+<div class="relative aspect-video">
+<img class="w-full h-full object-cover" data-alt="Expansive panoramic view of an organic areca nut and lush coconut plantation under morning golden sunlight in Tumakuru, Karnataka, deep red soil visible with lush green canopy and clean drainage trenches" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE58Xiv_cgjODioDR21WIleFD3o4OwImF3UOvevAvRm3tGbpscj_qRJXu3cnz0Jcs2Z-so8bT930vizmImj6tPsJx2Sup1Jb6z7l8hmzcypjcpNLhblx34n7mrowjIOeFPjiX42uQpb-FbCdRWytOLij4kOrrhG1d7xy4GNJnLeFJGJgUxoXMSfU55Hu2MlkTe_p9vpJqMy_P-4aol-WLaQB1k1iQMG7C4AplyO3c"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-caps text-label-caps font-bold">ORGANIC FARMLAND</span>
+<span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-black/70 text-white font-label-caps text-label-caps">15 ACRES</span>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Gubbi Taluk · Near C.S. Pura</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface text-[17px] mt-0.5 leading-snug line-clamp-2">15-Acre Organic Areca Nut &amp; Sweet Water Coconut Plantation</h3>
+</div>
+<!-- Architectural 3-Column Micro-Metric Strip -->
+<div class="grid grid-cols-3 gap-2 py-2 border-t-0 bg-surface-container rounded-lg px-2">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">EXTENT</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">15A 20G</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">ROAD</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">30ft Tar</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">TITLE</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">A-Katha</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">TOTAL OUTLAY</span>
+<span class="font-headline-sm text-headline-sm text-secondary-container text-[18px]">₹5.42 Cr</span>
+</div>
+<span class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-semibold">View Listing</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Document Audit Vault -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest font-bold">Encrypted Vault</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5 text-[18px]">Attached Land Dossiers</h3>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">folder_managed</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">description</span>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">RTC_Form16_Gubbi_2024.pdf</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">3.8 MB · Revenue Signed</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">architecture</span>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Tippani_Cadastral_Map.pdf</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">8.2 MB · Survey 48/1A</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+</div>
+</div>
+<button class="w-full py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">attach_file</span>
+<span>Upload Encrypted Legal PDF</span>
+</button>
+</div>
+</div>
+</form>
+</div></main></div></body></html>

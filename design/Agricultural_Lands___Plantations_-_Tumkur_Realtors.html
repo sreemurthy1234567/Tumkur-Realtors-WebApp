@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Syne:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface-variant": "#e4e2df",
+          "secondary-container": "#fc8127",
+          "primary-container": "#1a1c20",
+          "background": "#fbf9f6",
+          "inverse-primary": "#c6c6cc",
+          "surface-bright": "#fbf9f6",
+          "error-container": "#ffdad6",
+          "on-tertiary-container": "#e74680",
+          "surface": "#fbf9f6",
+          "secondary": "#994600",
+          "brand-amber": "#F59E0B",
+          "brand-magenta": "#9D174D",
+          "inverse-surface": "#30312f",
+          "on-primary-fixed-variant": "#45474b",
+          "on-primary-fixed": "#1a1c20",
+          "on-tertiary-fixed": "#3f001a",
+          "on-tertiary": "#ffffff",
+          "surface-container-high": "#eae8e5",
+          "secondary-fixed": "#ffdbc9",
+          "on-secondary-container": "#602a00",
+          "surface-tint": "#5d5e63",
+          "on-tertiary-fixed-variant": "#8f0043",
+          "primary-fixed": "#e2e2e8",
+          "inverse-on-surface": "#f2f0ed",
+          "on-background": "#1b1c1a",
+          "outline": "#76777b",
+          "on-primary": "#ffffff",
+          "tertiary": "#000000",
+          "surface-container-highest": "#e4e2df",
+          "on-secondary-fixed-variant": "#753400",
+          "surface-container": "#efeeeb",
+          "surface-container-lowest": "#ffffff",
+          "primary": "#0f1115",
+          "outline-variant": "#c6c6cb",
+          "on-secondary-fixed": "#321200",
+          "tertiary-container": "#3f001a",
+          "tertiary-fixed-dim": "#ffb1c4",
+          "tertiary-fixed": "#ffd9e0",
+          "on-surface-variant": "#45474b",
+          "primary-fixed-dim": "#c6c6cc",
+          "surface-dim": "#dbdad7",
+          "on-surface": "#1b1c1a",
+          "on-error": "#ffffff",
+          "on-error-container": "#93000a",
+          "on-primary-container": "#828489",
+          "secondary-fixed-dim": "#ffb68b",
+          "surface-container-low": "#f5f3f0",
+          "on-secondary": "#ffffff",
+          "error": "#ba1a1a"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-lg": "1.75rem",
+          "margin": "4rem",
+          "gutter": "1.5rem",
+          "space-xs": "0.25rem",
+          "margin-mobile": "1.25rem",
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xl": "3rem",
+          "gutter-mobile": "1rem"
+        },
+        "fontFamily": {
+          "body-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "label-sm": ["Outfit"],
+          "body-sm": ["Plus Jakarta Sans"],
+          "headline-lg-mobile": ["Syne"],
+          "headline-md": ["Syne"],
+          "label-caps": ["Outfit"],
+          "headline-lg": ["Syne"],
+          "headline-sm": ["Syne"],
+          "label-md": ["Outfit"],
+          "headline-xl-mobile": ["Syne"],
+          "headline-xl": ["Syne"]
+        }
+      },
+    },
+  }
+</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-[#fbf9f6]/95 backdrop-blur-xl border-b border-outline-variant/30"><div class="h-16 px-4 flex items-center justify-between"><div class="flex items-center gap-3"><a class="flex items-center gap-2.5" href="#"><img alt="Tumkur Realtors Emblem" class="w-9 h-9 object-contain rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEqlFSLrSFBLhUQzqSakj5sz2j11jtIS-zd4XLiIotmHwsyXnvVLFSkMOoGmtCX6-EY3yxiOGeliZaZmpDhPO0TeGmVq_U_HYFg3H51z__jfDxVXPTiqGFGAHAWCXp9QR6m-LeRBDAx23nRn7BPNp-feDI5vPMGkAM_CX3cSUMy3PcgXR19z1QP1BE8d6RBev4s4an28EWChIDid139vfCPSFB8YvyIZGfkc34OVNx6UO3xcMcs3gH"/><div class="flex flex-col"><span class="font-headline-sm text-[17px] uppercase tracking-wider text-primary font-bold leading-none">TUMKUR REALTORS</span><span class="font-label-caps text-[9px] tracking-[0.24em] text-brand-magenta uppercase font-semibold mt-0.5">ESTATE &amp; FARMLAND PRIVATE ADVISORY</span></div></a></div><div class="flex items-center gap-2"><a aria-label="Direct WhatsApp" class="h-9 px-3 flex items-center gap-1.5 bg-[#25D366]/10 text-[#128C7E] rounded-md font-label-md text-xs font-semibold hover:bg-[#25D366]/20 transition-all" href="https://wa.me/917204711699" target="_blank"><span class="material-symbols-outlined text-[17px]">chat</span><span>Enquire</span></a><a aria-label="Direct Call" class="w-9 h-9 flex items-center justify-center bg-primary text-white rounded-md hover:bg-black transition-all shadow-sm" href="tel:+917204711699"><span class="material-symbols-outlined text-[18px]">call</span></a></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-28 bg-surface"><div class="flex flex-col w-full">
+<!-- Top Curated Hero & Advisory Intro -->
+<section class="px-4 pt-6 pb-2 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-2 bg-surface-container px-3 py-1 rounded-full border border-outline-variant/30">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-amber animate-pulse"></span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase font-semibold tracking-widest">Tumakuru Premier Farmlands</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-[11px]">
+<span class="material-symbols-outlined text-[15px] text-brand-magenta">verified</span>
+<span>42 Titled Holdings</span>
+</div>
+</div>
+<div class="mt-1">
+<h1 class="font-headline-xl-mobile text-[30px] leading-[36px] text-primary font-bold tracking-tight">
+        Plantations &amp; Agricultural Holdings
+      </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+        Curated coconut &amp; areca plantations, fertile red soil estates, and signature countryside weekend retreats across Tumakuru &amp; surrounding taluks.
+      </p>
+<div class="mt-2.5 inline-flex items-center gap-2 bg-[#f5f3f0] px-3 py-1.5 rounded border-l-2 border-brand-magenta">
+<span class="font-body-sm text-xs text-on-surface font-medium italic">"ನಿಮ್ಮ ಕನಸಿನ ಆಸ್ತಿ, ನಮ್ಮ ಜವಾಬ್ದಾರಿ"</span>
+<span class="text-outline-variant text-xs">•</span>
+<span class="font-label-caps text-[10px] uppercase text-brand-amber font-bold">100% Legal Scrutiny Guaranteed</span>
+</div>
+</div>
+</section>
+<!-- Interactive Search & Filter Trigger Bar -->
+<section class="px-4 py-2">
+<div class="flex items-center gap-2">
+<div class="flex-1 bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-sm px-3 h-11 flex items-center gap-2 focus-within:border-primary transition-colors">
+<span class="material-symbols-outlined text-outline text-[19px]">search</span>
+<input class="w-full bg-transparent text-on-surface font-body-sm text-xs placeholder:text-outline/70 focus:outline-none" id="farmland-search" placeholder="Search by Taluk (Gubbi, Tiptur, Kunigal), crop type..." type="text"/>
+</div>
+<button aria-label="Filter Agricultural Listings" class="h-11 w-11 bg-primary text-white rounded-lg flex items-center justify-center shadow-sm active:scale-95 transition-transform relative" id="filter-drawer-open">
+<span class="material-symbols-outlined text-[19px]">tune</span>
+<span class="hidden absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-secondary-container" id="active-filter-dot"></span>
+</button>
+</div>
+</section>
+<!-- Horizontal Scrollable Subcategory Chips -->
+<section class="w-full overflow-x-auto pb-2 pt-1 px-4 flex gap-2 no-scrollbar" id="chip-container">
+<button class="filter-chip active flex-shrink-0 h-8 px-3 rounded-full font-label-md text-xs transition-all flex items-center gap-1.5 bg-primary text-white shadow-sm" data-category="all">
+<span>All Farmlands</span>
+<span class="bg-white/20 text-white px-1.5 py-0.2 rounded-full text-[10px]">42</span>
+</button>
+<button class="filter-chip flex-shrink-0 h-8 px-3 rounded-full font-label-md text-xs transition-all flex items-center gap-1.5 bg-surface-container text-on-surface hover:bg-surface-container-high border border-outline-variant/30" data-category="coconut">
+<span>Coconut &amp; Areca</span>
+<span class="bg-surface-container-highest text-on-surface-variant px-1.5 py-0.2 rounded-full text-[10px]">30</span>
+</button>
+<button class="filter-chip flex-shrink-0 h-8 px-3 rounded-full font-label-md text-xs transition-all flex items-center gap-1.5 bg-surface-container text-on-surface hover:bg-surface-container-high border border-outline-variant/30" data-category="orchard">
+<span>Organic &amp; Mango Orchards</span>
+<span class="bg-surface-container-highest text-on-surface-variant px-1.5 py-0.2 rounded-full text-[10px]">8</span>
+</button>
+<button class="filter-chip flex-shrink-0 h-8 px-3 rounded-full font-label-md text-xs transition-all flex items-center gap-1.5 bg-surface-container text-on-surface hover:bg-surface-container-high border border-outline-variant/30" data-category="farmhouse">
+<span>Farmhouse Retreats</span>
+<span class="bg-surface-container-highest text-on-surface-variant px-1.5 py-0.2 rounded-full text-[10px]">6</span>
+</button>
+</section>
+<!-- Farmland Listings Feed -->
+<section class="px-4 flex flex-col gap-5 mt-2" id="listings-feed">
+<!-- Listing 1 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden flex flex-col property-item transition-all" data-acres="12" data-crop="areca,coconut" data-taluk="Gubbi" data-water="Borewell">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-surface-container">
+<img alt="Areca nut and coconut plantation estate in Gubbi, Tumakuru" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" data-alt="Lush tropical agricultural plantation in Gubbi, Tumakuru, Karnataka with rows of tall green arecanut trees and coconut palms under clear sunny sky, fertile dark soil, micro-drip irrigation pipe network visible, cinematic wide-angle rural photography with golden hour warmth" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCte9_DJ-gXfsTtfq3UotpFI2Bui0yIHvBnR4C-MCXoQxLElfsysTY4bY0LN9P6-9jWoIVt-CgUUnA13X6ulN_TFQqYDGbiGssu9uqRgo6y_JYija41LpU_67qXAawOmFR-peI9gzX6g48Z3e5nMgiRDqC9HM0vlppip1DHxoA8MJUzExxm8e0MbKKQKGKQ08JKDskua3wpBBBWO56IYQKRI_5X75SWbIu5dE6OObc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/20 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="bg-primary/80 backdrop-blur-md text-white text-[11px] font-label-md font-semibold px-2.5 py-1 rounded">High-Yield Estate</span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="bg-white/90 backdrop-blur-md text-primary text-[11px] font-label-caps font-bold px-2 py-0.5 rounded shadow-sm">12.0 ACRES</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+<div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-[#f5f3f0]/90">
+<span class="material-symbols-outlined text-[14px] text-brand-amber">location_on</span>
+<span>Gubbi Taluk, Tumakuru</span>
+</div>
+<div class="font-headline-sm text-[21px] font-bold tracking-tight">₹38 Lakhs <span class="text-xs font-normal text-white/80">/ Acre</span></div>
+</div>
+<div class="text-right">
+<span class="font-label-caps text-[9px] uppercase tracking-wider text-white/70 block">Annual Revenue</span>
+<span class="font-headline-sm text-xs text-brand-amber font-semibold">₹18L - 22L/Yr</span>
+</div>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div>
+<h2 class="font-headline-sm text-lg text-primary font-bold leading-tight">
+            12-Acre High-Yielding Areca &amp; Coconut Estate
+          </h2>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Fully operational plantation with 3 dedicated high-output borewells, precision computerised drip network, staff quarters &amp; farm cottage.
+          </p>
+</div>
+<!-- Key Farmland Attributes Minimalist Row -->
+<div class="grid grid-cols-3 divide-x divide-outline-variant/40 bg-surface-container-low py-2 px-1 rounded-md text-center">
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Water Supply</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">3 Borewells</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Soil Profile</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">Deep Red Loam</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Legal &amp; Access</span>
+<span class="font-label-md text-xs font-semibold text-brand-magenta mt-0.5">RTC Audited</span>
+</div>
+</div>
+<!-- Card Actions -->
+<div class="flex gap-2 pt-1">
+<a class="flex-1 h-10 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors,%20I%20am%20interested%20in%20the%2012-Acre%20Areca%20Coconut%20Estate%20in%20Gubbi%20Taluk" target="_blank">
+<span class="material-symbols-outlined text-[17px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<button class="flex-1 h-10 bg-primary text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:bg-black active:scale-95 transition-all" onclick="openInspectionModal('12-Acre High-Yielding Areca &amp; Coconut Estate', 'Gubbi Taluk', '₹38 Lakhs / Acre')">
+<span class="material-symbols-outlined text-[17px]">event</span>
+<span>Schedule Visit</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Listing 2 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden flex flex-col property-item transition-all" data-acres="4.5" data-crop="vacant,orchard" data-taluk="Kunigal" data-water="Canal">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-surface-container">
+<img alt="Fertile red soil farmland parcel on Kunigal Road" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" data-alt="Rich red soil agricultural land with gentle slope along Kunigal Road near Tumakuru, Karnataka, clear wire boundary fencing, rows of sapling pits prepared for organic fruit farming, clear sky with mountain silhouette in background, pristine rural Indian landscape photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_osmFXBxpEJ04c0cG1Gt-8jFD4FZtOfZYJjjRk3WO02PplEuIgVNqNx5w8rjN53OPcPfBR6PzFsPdCEeHjNlHDjSyP3eyjNTjEMXQOL3zGeLxQvR1e5gLEEkdkC5p3uNP5mJCNvmAutzoO-0XrKd2o2IFsTaeScoW69EQFOCxeUnV_Tw5I02HEkpmnA634-lsxAWDXkEOeJvTW_h3GY3kqoxfWMWCkVZri970Xw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/20 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="bg-primary/80 backdrop-blur-md text-white text-[11px] font-label-md font-semibold px-2.5 py-1 rounded">Organic Potential</span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="bg-white/90 backdrop-blur-md text-primary text-[11px] font-label-caps font-bold px-2 py-0.5 rounded shadow-sm">4.5 ACRES</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+<div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-[#f5f3f0]/90">
+<span class="material-symbols-outlined text-[14px] text-brand-amber">location_on</span>
+<span>Kunigal Road Corridor, Tumakuru</span>
+</div>
+<div class="font-headline-sm text-[21px] font-bold tracking-tight">₹26 Lakhs <span class="text-xs font-normal text-white/80">/ Acre</span></div>
+</div>
+<div class="text-right">
+<span class="font-label-caps text-[9px] uppercase tracking-wider text-white/70 block">Frontage</span>
+<span class="font-headline-sm text-xs text-brand-amber font-semibold">280 Ft Tar Road</span>
+</div>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div>
+<h2 class="font-headline-sm text-lg text-primary font-bold leading-tight">
+            4.5-Acre Fertile Red Soil Farmland
+          </h2>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Prime fertile expanse ideal for organic horti-farming, dragon fruit, and export mango cultivation. Direct canal proximity and 3-phase power.
+          </p>
+</div>
+<div class="grid grid-cols-3 divide-x divide-outline-variant/40 bg-surface-container-low py-2 px-1 rounded-md text-center">
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Water Source</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">Canal + 1 Bore</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Soil Profile</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">Rich Virgin Red</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Title Clearance</span>
+<span class="font-label-md text-xs font-semibold text-brand-magenta mt-0.5">Single Owner</span>
+</div>
+</div>
+<div class="flex gap-2 pt-1">
+<a class="flex-1 h-10 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors,%20I%20am%20interested%20in%20the%204.5-Acre%20Fertile%20Red%20Soil%20Farmland%20Kunigal%20Road" target="_blank">
+<span class="material-symbols-outlined text-[17px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<button class="flex-1 h-10 bg-primary text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:bg-black active:scale-95 transition-all" onclick="openInspectionModal('4.5-Acre Fertile Red Soil Farmland', 'Kunigal Road', '₹26 Lakhs / Acre')">
+<span class="material-symbols-outlined text-[17px]">event</span>
+<span>Schedule Visit</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Sleek Discreet Farmland Audit Assurance Card -->
+<section class="bg-primary text-white p-5 rounded-xl border border-white/10 shadow-md relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 w-36 h-36 bg-brand-magenta/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center gap-3 mb-2.5">
+<div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center text-brand-amber">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<div>
+<span class="font-label-caps text-[9px] text-brand-amber uppercase tracking-widest font-bold">Verified Farmland Assurance</span>
+<h3 class="font-headline-sm text-base font-bold text-white">Tumkur Realtors Legal Audit</h3>
+</div>
+</div>
+<p class="font-body-sm text-xs text-white/70 leading-relaxed">
+        Every agricultural listing undergoes a rigorous 30-year historical title search, RTC/Pahani scrutiny, and mutation verification before presentation.
+      </p>
+<div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+<div class="flex items-center gap-2 text-white/90 bg-white/5 py-1.5 px-2.5 rounded">
+<span class="material-symbols-outlined text-brand-amber text-[16px]">check_circle</span>
+<span>30-Year RTC Record</span>
+</div>
+<div class="flex items-center gap-2 text-white/90 bg-white/5 py-1.5 px-2.5 rounded">
+<span class="material-symbols-outlined text-brand-amber text-[16px]">check_circle</span>
+<span>Mutation &amp; Tippani Clear</span>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between pt-2 border-t border-white/10">
+<span class="text-[11px] font-label-md text-white/70">Need independent title verification?</span>
+<a class="h-8 px-3 bg-brand-magenta hover:bg-[#83113e] text-white rounded font-label-md text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors,%20I%20need%20legal%20advisory%20and%20Pahani%20verification%20for%20an%20agricultural%20land" target="_blank">
+<span>Consult Advisory</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Listing 3 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden flex flex-col property-item transition-all" data-acres="8" data-crop="coconut" data-taluk="Tiptur" data-water="Lake adjacent">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-surface-container">
+<img alt="River adjacent coconut plantation estate in Tiptur" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" data-alt="Spectacular expansive 8-acre coconut plantation estate near Tiptur, Tumakuru, Karnataka, with dense canopy of yielding coconut trees, clean ground cover, rustic perimeter fencing, solar powered agricultural boundary, serene river water tributary in the immediate background under soft evening light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7_XiwgOSGKlw_8Z8e6xjqhl5nw_j5CdNFuNKMQxgd95roxNBt4TLaYSf4GmMnSsvm5W-1iKfZ00ICwlyDihw0VxSFviWl0VMVV4n0ETXirbe6Mt3i3DijczObdaY1OkHICdJr-3kESQuZdm_5d-xlkClu23KMXfeCNcGLHQEhxEPwiUYdSxFOum1gPGiZZRWnWu-3CTtcMGG9YyvNhQUdsBCaEJEeIRyhp8LpHCM"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/20 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="bg-primary/80 backdrop-blur-md text-white text-[11px] font-label-md font-semibold px-2.5 py-1 rounded">Turnkey Plantation</span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="bg-white/90 backdrop-blur-md text-primary text-[11px] font-label-caps font-bold px-2 py-0.5 rounded shadow-sm">8.0 ACRES</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+<div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-[#f5f3f0]/90">
+<span class="material-symbols-outlined text-[14px] text-brand-amber">location_on</span>
+<span>Tiptur Border, Tumakuru</span>
+</div>
+<div class="font-headline-sm text-[21px] font-bold tracking-tight">₹34 Lakhs <span class="text-xs font-normal text-white/80">/ Acre</span></div>
+</div>
+<div class="text-right">
+<span class="font-label-caps text-[9px] uppercase tracking-wider text-white/70 block">Yielding Palms</span>
+<span class="font-headline-sm text-xs text-brand-amber font-semibold">600+ Trees (Peak)</span>
+</div>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div>
+<h2 class="font-headline-sm text-lg text-primary font-bold leading-tight">
+            8-Acre River-Adjacent Plantation &amp; Farm Retreat
+          </h2>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Commercial-grade copra grove with solar fencing, perennial tributary water access, caretaker quarters, and active wholesale distribution tie-ups.
+          </p>
+</div>
+<div class="grid grid-cols-3 divide-x divide-outline-variant/40 bg-surface-container-low py-2 px-1 rounded-md text-center">
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Water Access</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">River + 2 Bores</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Security</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">Solar Fenced</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Survey Status</span>
+<span class="font-label-md text-xs font-semibold text-brand-magenta mt-0.5">100% Clear</span>
+</div>
+</div>
+<div class="flex gap-2 pt-1">
+<a class="flex-1 h-10 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors,%20I%20am%20interested%20in%20the%208-Acre%20Coconut%20Plantation%20in%20Tiptur" target="_blank">
+<span class="material-symbols-outlined text-[17px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<button class="flex-1 h-10 bg-primary text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:bg-black active:scale-95 transition-all" onclick="openInspectionModal('8-Acre River-Adjacent Coconut Plantation', 'Tiptur Border', '₹34 Lakhs / Acre')">
+<span class="material-symbols-outlined text-[17px]">event</span>
+<span>Schedule Visit</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Listing 4 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden flex flex-col property-item transition-all" data-acres="2.2" data-crop="farmhouse,orchard" data-taluk="Tumakuru" data-water="Borewell">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-surface-container">
+<img alt="Country retreat farmhouse nestled beneath DD Hills" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" data-alt="Charming countryside weekend villa farmhouse near Devarayanadurga DD Hills Tumakuru, Karnataka, manicured lawn surrounded by Alphonso mango and chikoo fruit orchard, rocky granite hill backdrop, warm sunlit patio with outdoor seating, architectural leisure farm landscape" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6yYIu-YBNXj-n3uLhQNsIL51rwA-v9sAaOGBVNtbVKMsqk4zprT31Z5uMNEgDxtkckqJx84DJomY4Ajri2klNzUesCeXziiHKuD8t0xqzPQEyq18XBqCh9Mw4qDKF7D-EwZK_9f6bGAM64yezQuBAow55sCiP_OI3DY8EzAMkOC6iN24fQpJh62eqWl3BFmoaC-lKTZbhEdMesrFUPTugm9jaLnabmCLSXOOwNl0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/20 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="bg-primary/80 backdrop-blur-md text-white text-[11px] font-label-md font-semibold px-2.5 py-1 rounded">Luxury Farmhouse</span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="bg-white/90 backdrop-blur-md text-primary text-[11px] font-label-caps font-bold px-2 py-0.5 rounded shadow-sm">2.2 ACRES</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+<div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-[#f5f3f0]/90">
+<span class="material-symbols-outlined text-[14px] text-brand-amber">location_on</span>
+<span>Devarayanadurga (DD Hills), Tumakuru</span>
+</div>
+<div class="font-headline-sm text-[21px] font-bold tracking-tight">₹1.10 Crores <span class="text-xs font-normal text-white/80">Total</span></div>
+</div>
+<div class="text-right">
+<span class="font-label-caps text-[9px] uppercase tracking-wider text-white/70 block">Setting</span>
+<span class="font-headline-sm text-xs text-brand-amber font-semibold">Hilltop View</span>
+</div>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div>
+<h2 class="font-headline-sm text-lg text-primary font-bold leading-tight">
+            2.2-Acre Weekend Farmhouse &amp; Fruit Orchard
+          </h2>
+<p class="font-body-sm text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Panoramic valley backdrop, completely gated, mature Alphonso mango &amp; chikoo orchard, furnished cottage, manicured lawn and gazebo.
+          </p>
+</div>
+<div class="grid grid-cols-3 divide-x divide-outline-variant/40 bg-surface-container-low py-2 px-1 rounded-md text-center">
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Dwelling</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">Furnished 2BHK</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Proximity</span>
+<span class="font-label-md text-xs font-semibold text-primary mt-0.5">18 Km City</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-label-caps text-[9px] uppercase text-outline font-semibold">Sanctions</span>
+<span class="font-label-md text-xs font-semibold text-brand-magenta mt-0.5">Residential Sanctioned</span>
+</div>
+</div>
+<div class="flex gap-2 pt-1">
+<a class="flex-1 h-10 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699?text=Hello%20Tumkur%20Realtors,%20I%20am%20interested%20in%20the%202.2-Acre%20Weekend%20Farmhouse%20near%20Devarayanadurga" target="_blank">
+<span class="material-symbols-outlined text-[17px]">chat</span>
+<span>WhatsApp</span>
+</a>
+<button class="flex-1 h-10 bg-primary text-white rounded-md font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:bg-black active:scale-95 transition-all" onclick="openInspectionModal('2.2-Acre Weekend Farmhouse Fruit Orchard', 'Devarayanadurga Hills', '₹1.10 Cr Total')">
+<span class="material-symbols-outlined text-[17px]">event</span>
+<span>Schedule Visit</span>
+</button>
+</div>
+</div>
+</article>
+</section>
+<!-- Interactive Filter Modal Drawer (Bottom Sheet) -->
+<div class="hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-sm transition-opacity" id="filter-drawer">
+<div class="bg-surface rounded-t-2xl max-h-[85vh] overflow-y-auto flex flex-col p-5 shadow-2xl border-t border-outline-variant/30">
+<!-- Drawer Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant/30">
+<div>
+<span class="font-label-caps text-[10px] text-brand-magenta uppercase font-bold tracking-wider">Refine Portfolio</span>
+<h3 class="font-headline-sm text-lg font-bold text-primary">Filter Farmland Properties</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface" id="filter-drawer-close">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-4 py-4">
+<!-- Filter 1: Taluk -->
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[11px] font-bold text-primary uppercase tracking-wider">Select Taluk (Region)</label>
+<div class="grid grid-cols-2 gap-2" id="filter-taluk-group">
+<button class="taluk-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="taluk" data-val="Tumakuru">
+<span>Tumakuru</span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="taluk-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="taluk" data-val="Gubbi">
+<span>Gubbi</span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="taluk-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="taluk" data-val="Kunigal">
+<span>Kunigal</span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="taluk-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="taluk" data-val="Tiptur">
+<span>Tiptur</span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="taluk-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="taluk" data-val="Koratagere">
+<span>Koratagere</span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="taluk-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="taluk" data-val="Sira">
+<span>Sira</span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+</div>
+</div>
+<!-- Filter 2: Acreage Size -->
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[11px] font-bold text-primary uppercase tracking-wider">Acreage Scale</label>
+<div class="grid grid-cols-3 gap-2">
+<button class="acreage-btn h-9 px-2 rounded font-label-md text-xs bg-surface-container text-on-surface text-center" data-filter-type="acreage" data-val="1-2">
+              1 - 2 Acres
+            </button>
+<button class="acreage-btn h-9 px-2 rounded font-label-md text-xs bg-surface-container text-on-surface text-center" data-filter-type="acreage" data-val="3-5">
+              3 - 5 Acres
+            </button>
+<button class="acreage-btn h-9 px-2 rounded font-label-md text-xs bg-surface-container text-on-surface text-center" data-filter-type="acreage" data-val="10+">
+              10+ Acres
+            </button>
+</div>
+</div>
+<!-- Filter 3: Water Source -->
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[11px] font-bold text-primary uppercase tracking-wider">Water Reliability</label>
+<div class="flex flex-col gap-2">
+<button class="water-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="water" data-val="Borewell">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-brand-magenta">water_drop</span>
+                Borewell Equipped
+              </span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="water-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="water" data-val="Canal">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-brand-magenta">waves</span>
+                Irrigation Canal / Hemavathi
+              </span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+<button class="water-btn h-9 px-3 rounded text-left font-label-md text-xs bg-surface-container text-on-surface flex items-center justify-between" data-filter-type="water" data-val="Lake adjacent">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-brand-magenta">flood</span>
+                River / Lake Frontage
+              </span>
+<span class="material-symbols-outlined text-[15px] opacity-0 check-indicator text-brand-magenta">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-3 border-t border-outline-variant/30 flex gap-2">
+<button class="flex-1 h-11 bg-surface-container text-on-surface rounded font-label-md text-xs font-semibold" id="reset-filters">
+          Reset
+        </button>
+<button class="flex-2 flex-grow h-11 bg-primary text-white rounded font-label-md text-xs font-semibold shadow-md" id="apply-filters">
+          Show Filtered Properties
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Site Visit Inspection Modal -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" id="inspection-modal">
+<div class="bg-surface rounded-xl w-full max-w-sm p-5 flex flex-col gap-3 shadow-2xl relative border border-outline-variant/40">
+<button class="absolute top-4 right-4 w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface" onclick="closeInspectionModal()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-brand-magenta text-[22px]">calendar_today</span>
+<span class="font-label-caps text-[10px] uppercase font-bold text-brand-magenta tracking-wider">Schedule Private Inspection</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/30">
+<div class="font-headline-sm text-sm font-bold text-primary leading-tight" id="modal-property-title">Property Title</div>
+<div class="font-label-sm text-xs text-on-surface-variant mt-0.5" id="modal-property-location">Location</div>
+<div class="font-label-md text-xs text-brand-magenta font-bold mt-1" id="modal-property-price">Price</div>
+</div>
+<form class="flex flex-col gap-2 mt-1" id="inspection-form" onsubmit="handleInspectionSubmit(event)">
+<div>
+<label class="font-label-caps text-[9px] text-outline uppercase font-semibold">Your Full Name</label>
+<input class="w-full h-9 px-3 bg-surface-container rounded text-on-surface font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-primary" id="visitor-name" placeholder="E.g. Dr. Raghavendra Rao" required="" type="text"/>
+</div>
+<div>
+<label class="font-label-caps text-[9px] text-outline uppercase font-semibold">Preferred Inspection Date</label>
+<input class="w-full h-9 px-3 bg-surface-container rounded text-on-surface font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-primary" id="visitor-date" required="" type="date"/>
+</div>
+<div class="text-[11px] text-on-surface-variant leading-snug">
+          Accompanied by our Senior Farmland Surveyor with physical RTC, Survey Tippani, and soil test archives.
+        </div>
+<button class="w-full h-10 bg-primary text-white font-label-md text-xs font-semibold rounded mt-1 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" type="submit">
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+<span>Confirm Private Visit</span>
+</button>
+</form>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-primary text-white px-4 py-2 rounded-full font-label-md text-xs shadow-xl transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 border border-white/20" id="toast">
+<span class="material-symbols-outlined text-[16px] text-brand-amber">check_circle</span>
+<span id="toast-message">Request recorded</span>
+</div>
+</div>
+<script>
+  (function initFarmlandCatalog() {
+    let currentSelectedCategory = 'all';
+    let selectedTaluk = null;
+    let selectedAcreage = null;
+    let selectedWater = null;
+
+    const drawer = document.getElementById('filter-drawer');
+    const drawerOpenBtn = document.getElementById('filter-drawer-open');
+    const drawerCloseBtn = document.getElementById('filter-drawer-close');
+    const applyFiltersBtn = document.getElementById('apply-filters');
+    const resetFiltersBtn = document.getElementById('reset-filters');
+    const activeDot = document.getElementById('active-filter-dot');
+    const searchInput = document.getElementById('farmland-search');
+    const chipButtons = document.querySelectorAll('.filter-chip');
+    const propertyCards = document.querySelectorAll('.property-item');
+
+    // Drawer Open/Close
+    drawerOpenBtn.addEventListener('click', () => {
+      drawer.classList.remove('hidden');
+    });
+    drawerCloseBtn.addEventListener('click', () => {
+      drawer.classList.add('hidden');
+    });
+
+    // Subcategory Chips Click
+    chipButtons.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chipButtons.forEach(c => {
+          c.classList.remove('bg-primary', 'text-white', 'active');
+          c.classList.add('bg-surface-container', 'text-on-surface');
+        });
+        chip.classList.add('bg-primary', 'text-white', 'active');
+        chip.classList.remove('bg-surface-container', 'text-on-surface');
+        
+        currentSelectedCategory = chip.getAttribute('data-category');
+        applyCurrentFilters();
+      });
+    });
+
+    // Drawer Buttons: Taluk
+    const talukBtns = document.querySelectorAll('.taluk-btn');
+    talukBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-val');
+        if (selectedTaluk === val) {
+          selectedTaluk = null;
+          btn.classList.remove('bg-brand-magenta', 'text-white');
+          btn.classList.add('bg-surface-container', 'text-on-surface');
+          btn.querySelector('.check-indicator').classList.add('opacity-0');
+        } else {
+          talukBtns.forEach(b => {
+            b.classList.remove('bg-brand-magenta', 'text-white');
+            b.classList.add('bg-surface-container', 'text-on-surface');
+            b.querySelector('.check-indicator').classList.add('opacity-0');
+          });
+          selectedTaluk = val;
+          btn.classList.add('bg-brand-magenta', 'text-white');
+          btn.classList.remove('bg-surface-container', 'text-on-surface');
+          btn.querySelector('.check-indicator').classList.remove('opacity-0');
+          btn.querySelector('.check-indicator').classList.remove('text-brand-magenta');
+          btn.querySelector('.check-indicator').classList.add('text-white');
+        }
+      });
+    });
+
+    // Drawer Buttons: Acreage
+    const acreageBtns = document.querySelectorAll('.acreage-btn');
+    acreageBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-val');
+        if (selectedAcreage === val) {
+          selectedAcreage = null;
+          btn.classList.remove('bg-primary', 'text-white');
+          btn.classList.add('bg-surface-container', 'text-on-surface');
+        } else {
+          acreageBtns.forEach(b => {
+            b.classList.remove('bg-primary', 'text-white');
+            b.classList.add('bg-surface-container', 'text-on-surface');
+          });
+          selectedAcreage = val;
+          btn.classList.add('bg-primary', 'text-white');
+          btn.classList.remove('bg-surface-container', 'text-on-surface');
+        }
+      });
+    });
+
+    // Drawer Buttons: Water
+    const waterBtns = document.querySelectorAll('.water-btn');
+    waterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-val');
+        if (selectedWater === val) {
+          selectedWater = null;
+          btn.classList.remove('bg-brand-magenta', 'text-white');
+          btn.classList.add('bg-surface-container', 'text-on-surface');
+          btn.querySelector('.check-indicator').classList.add('opacity-0');
+        } else {
+          waterBtns.forEach(b => {
+            b.classList.remove('bg-brand-magenta', 'text-white');
+            b.classList.add('bg-surface-container', 'text-on-surface');
+            b.querySelector('.check-indicator').classList.add('opacity-0');
+          });
+          selectedWater = val;
+          btn.classList.add('bg-brand-magenta', 'text-white');
+          btn.classList.remove('bg-surface-container', 'text-on-surface');
+          btn.querySelector('.check-indicator').classList.remove('opacity-0');
+          btn.querySelector('.check-indicator').classList.remove('text-brand-magenta');
+          btn.querySelector('.check-indicator').classList.add('text-white');
+        }
+      });
+    });
+
+    // Apply Filter Button
+    applyFiltersBtn.addEventListener('click', () => {
+      drawer.classList.add('hidden');
+      applyCurrentFilters();
+      updateDotIndicator();
+    });
+
+    // Reset Filters Button
+    resetFiltersBtn.addEventListener('click', () => {
+      selectedTaluk = null;
+      selectedAcreage = null;
+      selectedWater = null;
+      talukBtns.forEach(b => {
+        b.classList.remove('bg-brand-magenta', 'text-white');
+        b.classList.add('bg-surface-container', 'text-on-surface');
+        b.querySelector('.check-indicator').classList.add('opacity-0');
+      });
+      acreageBtns.forEach(b => {
+        b.classList.remove('bg-primary', 'text-white');
+        b.classList.add('bg-surface-container', 'text-on-surface');
+      });
+      waterBtns.forEach(b => {
+        b.classList.remove('bg-brand-magenta', 'text-white');
+        b.classList.add('bg-surface-container', 'text-on-surface');
+        b.querySelector('.check-indicator').classList.add('opacity-0');
+      });
+      drawer.classList.add('hidden');
+      applyCurrentFilters();
+      updateDotIndicator();
+    });
+
+    // Live search
+    searchInput.addEventListener('input', () => {
+      applyCurrentFilters();
+    });
+
+    function updateDotIndicator() {
+      if (selectedTaluk || selectedAcreage || selectedWater) {
+        activeDot.classList.remove('hidden');
+      } else {
+        activeDot.classList.add('hidden');
+      }
+    }
+
+    function applyCurrentFilters() {
+      const query = (searchInput.value || '').trim().toLowerCase();
+
+      propertyCards.forEach(card => {
+        const taluk = (card.getAttribute('data-taluk') || '').toLowerCase();
+        const water = (card.getAttribute('data-water') || '').toLowerCase();
+        const acres = parseFloat(card.getAttribute('data-acres') || '0');
+        const crop = (card.getAttribute('data-crop') || '').toLowerCase();
+        const textContent = card.innerText.toLowerCase();
+
+        let matchesSearch = !query || textContent.includes(query);
+        let matchesCategory = (currentSelectedCategory === 'all') || crop.includes(currentSelectedCategory);
+        let matchesTaluk = !selectedTaluk || taluk.includes(selectedTaluk.toLowerCase());
+        let matchesWater = !selectedWater || water.includes(selectedWater.toLowerCase());
+        
+        let matchesAcreage = true;
+        if (selectedAcreage === '1-2') {
+          matchesAcreage = acres >= 1 && acres <= 2.5;
+        } else if (selectedAcreage === '3-5') {
+          matchesAcreage = acres > 2.5 && acres <= 5.5;
+        } else if (selectedAcreage === '10+') {
+          matchesAcreage = acres >= 6;
+        }
+
+        if (matchesSearch && matchesCategory && matchesTaluk && matchesWater && matchesAcreage) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // Modal Inspection Handling
+    window.openInspectionModal = function(title, location, price) {
+      document.getElementById('modal-property-title').textContent = title;
+      document.getElementById('modal-property-location').textContent = location;
+      document.getElementById('modal-property-price').textContent = price;
+      document.getElementById('inspection-modal').classList.remove('hidden');
+    };
+
+    window.closeInspectionModal = function() {
+      document.getElementById('inspection-modal').classList.add('hidden');
+    };
+
+    window.handleInspectionSubmit = function(e) {
+      e.preventDefault();
+      const name = document.getElementById('visitor-name').value;
+      const date = document.getElementById('visitor-date').value;
+      const title = document.getElementById('modal-property-title').textContent;
+      
+      closeInspectionModal();
+      showToast('Inspection request booked for ' + date + '. Surveyor will contact you.');
+      
+      const whatsappUrl = 'https://wa.me/917204711699?text=' + encodeURIComponent('Hello Tumkur Realtors, I (' + name + ') would like to book a private inspection on ' + date + ' for: ' + title);
+      setTimeout(() => {
+        window.open(whatsappUrl, '_blank');
+      }, 700);
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 3500);
+    }
+  })();
+</script><footer class="w-full bg-[#efeeeb] px-4 py-8 mt-8 border-t border-outline-variant/40"><div class="flex flex-col gap-4"><div class="flex items-center gap-3"><img alt="Tumkur Realtors Official Mark" class="w-10 h-10 object-contain rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEqlFSLrSFBLhUQzqSakj5sz2j11jtIS-zd4XLiIotmHwsyXnvVLFSkMOoGmtCX6-EY3yxiOGeliZaZmpDhPO0TeGmVq_U_HYFg3H51z__jfDxVXPTiqGFGAHAWCXp9QR6m-LeRBDAx23nRn7BPNp-feDI5vPMGkAM_CX3cSUMy3PcgXR19z1QP1BE8d6RBev4s4an28EWChIDid139vfCPSFB8YvyIZGfkc34OVNx6UO3xcMcs3gH"/><div class="flex flex-col"><span class="font-headline-sm text-sm uppercase tracking-wider text-primary font-bold">TUMKUR REALTORS</span><span class="font-label-caps text-[9px] tracking-[0.16em] text-brand-magenta uppercase font-semibold">Land &amp; Luxury Property Advisory</span></div></div><p class="font-label-caps text-xs font-bold text-primary tracking-wider uppercase">EXCEPTIONAL PROPERTIES, EXCEPTIONAL CLIENTS.</p><p class="font-body-sm text-xs text-brand-magenta font-semibold italic">Nimma Kanasina Aasti, Namma Javabdari.</p><div class="py-1 flex flex-col gap-1.5 font-label-md text-xs text-on-surface-variant"><span class="font-label-caps text-[10px] uppercase text-outline tracking-wider font-semibold">Advisory Divisions</span><div class="flex flex-wrap gap-x-3 gap-y-1 text-on-surface text-xs"><a class="hover:text-brand-magenta font-medium" data-path="agricultural-properties" href="#">Agricultural Farmlands</a><span>•</span><a class="hover:text-brand-magenta" data-path="residential-properties" href="#">Residential Estates</a><span>•</span><a class="hover:text-brand-magenta" data-path="industrial-properties" href="#">Industrial Parks</a><span>•</span><a class="hover:text-brand-magenta" data-path="sell-your-property" href="#">List Farmland</a></div></div><div class="flex flex-col gap-1 text-on-surface-variant font-body-sm text-xs"><div>Advisory Helpline: <a class="text-primary font-semibold" href="tel:+917204711699">+91 72047 11699</a></div><div>Headquarters: Tumakuru, Karnataka, India</div></div><div class="pt-3 border-t border-outline-variant/40 flex items-center justify-between text-outline text-[11px]"><p class="font-label-caps text-[10px]">© 2025 TUMKUR REALTORS. ALL RIGHTS RESERVED.</p><div class="flex items-center gap-2"><a aria-label="Share" class="w-8 h-8 flex items-center justify-center hover:text-primary" href="#"><span class="material-symbols-outlined text-[16px]">share</span></a><a aria-label="Location" class="w-8 h-8 flex items-center justify-center hover:text-primary" href="#"><span class="material-symbols-outlined text-[16px]">map</span></a></div></div></div></footer></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-[#fbf9f6]/95 backdrop-blur-xl border-t border-outline-variant/30" data-active-classes="text-brand-magenta font-semibold"><div class="flex items-center justify-between px-4 py-2 gap-2"><a class="flex-1 h-11 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-lg flex items-center justify-center gap-2 font-label-md text-xs font-semibold shadow-sm active:scale-95 transition-all" href="https://wa.me/917204711699" target="_blank"><span class="material-symbols-outlined text-[18px]">chat</span><span>WhatsApp</span></a><a class="flex-1 h-11 bg-primary text-white rounded-lg flex items-center justify-center gap-2 font-label-md text-xs font-semibold shadow-sm active:scale-95 transition-all" href="tel:+917204711699"><span class="material-symbols-outlined text-[18px]">call</span><span>Call Us</span></a></div><div class="flex justify-around items-center h-12 px-2 border-t border-outline-variant/20"><a class="flex flex-col items-center justify-center w-12 h-10 text-on-surface-variant hover:text-brand-magenta transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span class="font-label-caps text-[8px] uppercase tracking-wider mt-0.5">Home</span></a><a aria-current="page" class="flex flex-col items-center justify-center w-12 h-10 transition-all text-brand-magenta font-semibold" data-path="agricultural-properties" href="#"><span class="material-symbols-outlined text-[20px]">agriculture</span><span class="font-label-caps text-[8px] uppercase tracking-wider mt-0.5">Agri</span></a><a class="flex flex-col items-center justify-center w-12 h-10 text-on-surface-variant hover:text-brand-magenta transition-all" data-path="residential-properties" href="#"><span class="material-symbols-outlined text-[20px]">domain</span><span class="font-label-caps text-[8px] uppercase tracking-wider mt-0.5">Residential</span></a><a class="flex flex-col items-center justify-center w-12 h-10 text-on-surface-variant hover:text-brand-magenta transition-all" data-path="industrial-properties" href="#"><span class="material-symbols-outlined text-[20px]">factory</span><span class="font-label-caps text-[8px] uppercase tracking-wider mt-0.5">Industrial</span></a><a class="flex flex-col items-center justify-center w-12 h-10 text-on-surface-variant hover:text-brand-magenta transition-all" data-path="sell-your-property" href="#"><span class="material-symbols-outlined text-[20px]">sell</span><span class="font-label-caps text-[8px] uppercase tracking-wider mt-0.5">Sell</span></a></div></nav></body></html>

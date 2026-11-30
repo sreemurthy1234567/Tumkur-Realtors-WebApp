@@ -1,0 +1,8 @@
+{
+  "name": "Tumkur Realtors",
+  "description": "Premier land, agricultural plantation, residential estate, and KIADB industrial property advisory in Tumakuru, Karnataka, complete with an executive CMS admin workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
