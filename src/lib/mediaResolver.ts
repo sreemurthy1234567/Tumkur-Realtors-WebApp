@@ -1,5 +1,10 @@
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import {
+  ref,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject,
+} from 'firebase/storage';
 import { auth, db, storage } from './firebase.ts';
 import { handleFirestoreError, OperationType } from './firestoreErrors.ts';
 
@@ -7,8 +12,17 @@ const MEDIA_PREFIX = 'media://';
 const mediaDataUrlCache = new Map<string, string>();
 const inFlightFetches = new Map<string, Promise<string | null>>();
 
-// Tracks whether the Firebase Storage bucket allows authenticated client uploads
-let firebaseStorageAvailable: boolean | null = null;
+export interface PersistPhotoResult {
+  url: string;
+  storageBackend: 'firebase-storage' | 'firestore-fallback';
+  storageErrorCode?: string;
+}
+
+function sanitizeStorageFolder(propertyId?: string): string {
+  if (!propertyId) return 'portfolio';
+  const cleaned = propertyId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+  return cleaned || 'portfolio';
+}
 
 export function isCloudMediaRef(url?: string | null): boolean {
   return typeof url === 'string' && url.startsWith(MEDIA_PREFIX);
@@ -59,6 +73,44 @@ export async function resolveMediaUrl(url: string): Promise<string | null> {
   return promise;
 }
 
+function uploadWithResumableProgress(
+  path: string,
+  blob: Blob,
+  mimeType: string,
+  metadata: Record<string, string>,
+  onUploadProgress?: (percent: number) => void
+): Promise<string> {
+  const storageRef = ref(storage, path);
+  const task = uploadBytesResumable(storageRef, blob, {
+    contentType: mimeType,
+    cacheControl: 'public, max-age=31536000',
+    customMetadata: metadata,
+  });
+
+  return new Promise((resolve, reject) => {
+    task.on(
+      'state_changed',
+      (snapshot) => {
+        if (snapshot.totalBytes > 0) {
+          const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+          onUploadProgress?.(pct);
+        }
+      },
+      (error) => {
+        reject(error);
+      },
+      async () => {
+        try {
+          const downloadUrl = await getDownloadURL(task.snapshot.ref);
+          resolve(downloadUrl);
+        } catch (err) {
+          reject(err);
+        }
+      }
+    );
+  });
+}
+
 export async function persistPropertyPhotoToCloud(params: {
   blob: Blob;
   dataBase64: string;
@@ -66,51 +118,68 @@ export async function persistPropertyPhotoToCloud(params: {
   optimizedBytes: number;
   authorizedEmails: string[];
   propertyId?: string;
-}): Promise<string> {
+  onUploadProgress?: (percent: number) => void;
+}): Promise<PersistPhotoResult> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) {
-    throw new Error('Administrator sign-in is required to upload property photographs.');
+    throw new Error('Verified administrator sign-in is required to upload property photographs.');
   }
+
+  // Ensure auth token is fresh for Firebase Storage security rules
+  await user.getIdToken().catch(() => {});
 
   const mediaId = `med_${crypto.randomUUID().replace(/-/g, '')}`;
   const ext =
     params.mimeType === 'image/png' ? 'png' : params.mimeType === 'image/webp' ? 'webp' : 'jpg';
+  const folder = sanitizeStorageFolder(params.propertyId);
+  const storagePath = `properties/${folder}/${mediaId}.${ext}`;
+  const normalizedEmail = (user.email || 'tumkur.realtors@gmail.com').toLowerCase();
 
-  // 1. Try Firebase Storage first if not known to be unconfigured
-  if (firebaseStorageAvailable !== false) {
-    try {
-      const folder = params.propertyId || 'portfolio';
-      const storageRef = ref(storage, `properties/${folder}/${mediaId}.${ext}`);
-      await uploadBytes(storageRef, params.blob, {
-        contentType: params.mimeType,
-        cacheControl: 'public, max-age=31536000',
-      });
-      const downloadUrl = await getDownloadURL(storageRef);
-      firebaseStorageAvailable = true;
-      return downloadUrl;
-    } catch (storageErr) {
-      const code = (storageErr as { code?: string })?.code || '';
-      if (
-        code.includes('unauthorized') ||
-        code.includes('unauthenticated') ||
-        code.includes('retry-limit-exceeded') ||
-        code.includes('unknown')
-      ) {
-        firebaseStorageAvailable = false;
-      }
-      // Fall through to permanent Firestore cloud media storage
+  let storageErrorCode: string | undefined;
+
+  // 1. Primary upload target: Firebase Storage default bucket
+  try {
+    const downloadUrl = await uploadWithResumableProgress(
+      storagePath,
+      params.blob,
+      params.mimeType,
+      {
+        uploadedBy: normalizedEmail,
+        propertyId: folder,
+      },
+      params.onUploadProgress
+    );
+    return {
+      url: downloadUrl,
+      storageBackend: 'firebase-storage',
+    };
+  } catch (storageErr) {
+    const code = (storageErr as { code?: string })?.code || 'storage/unknown';
+    storageErrorCode = code;
+    const isRecoverableStorageConfigIssue =
+      code.includes('unauthorized') ||
+      code.includes('unauthenticated') ||
+      code.includes('retry-limit-exceeded') ||
+      code.includes('unknown');
+
+    if (!isRecoverableStorageConfigIssue) {
+      throw new Error(
+        `Firebase Storage upload failed (${code}). Please check your connection and try again.`
+      );
     }
-  }
-
-  // 2. Permanent Firestore cloud media storage (strictly bounded under 1 MB doc limit)
-  const dataUrl = `data:${params.mimeType};base64,${params.dataBase64}`;
-  if (dataUrl.length > 840000) {
-    throw new Error(
-      'Optimized photograph is too large for cloud storage. Please choose a smaller image.'
+    console.warn(
+      `Firebase Storage upload rejected (${code}); persisting via Firestore property_media fallback.`
     );
   }
 
-  const normalizedEmail = (user.email || 'tumkur.realtors@gmail.com').toLowerCase();
+  // 2. Fallback: Permanent Firestore cloud media storage (bounded under 1 MB doc limit)
+  const dataUrl = `data:${params.mimeType};base64,${params.dataBase64}`;
+  if (dataUrl.length > 840000) {
+    throw new Error(
+      'Optimized photograph is too large for fallback storage. Please publish storage.rules in Firebase Console or choose a smaller image.'
+    );
+  }
+
   const authEmails = Array.from(
     new Set(['tumkur.realtors@gmail.com', normalizedEmail, ...params.authorizedEmails])
   ).slice(0, 10);
@@ -133,13 +202,21 @@ export async function persistPropertyPhotoToCloud(params: {
 
   const refUrl = `${MEDIA_PREFIX}${mediaId}`;
   mediaDataUrlCache.set(refUrl, dataUrl);
-  return refUrl;
+  return {
+    url: refUrl,
+    storageBackend: 'firestore-fallback',
+    storageErrorCode,
+  };
 }
 
 export async function deleteCloudStorageObjectIfUnused(url: string): Promise<void> {
   if (!url) return;
   try {
-    if (url.includes('firebasestorage.googleapis.com')) {
+    if (
+      url.includes('firebasestorage.googleapis.com') ||
+      url.includes('storage.googleapis.com') ||
+      url.startsWith('gs://')
+    ) {
       const storageRef = ref(storage, url);
       await deleteObject(storageRef).catch(() => {});
     }

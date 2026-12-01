@@ -1007,6 +1007,7 @@ export function AddEditProperty({
               images={images}
               featuredUrl={imageUrl}
               authToken={authToken}
+              propertyId={initialProperty?.id}
               showPresets
               onChange={(nextImages, nextFeatured) => {
                 setImages(nextImages);

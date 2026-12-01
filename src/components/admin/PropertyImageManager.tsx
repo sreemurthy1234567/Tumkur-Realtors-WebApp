@@ -25,6 +25,7 @@ interface PropertyImageManagerProps {
   images: string[];
   featuredUrl: string;
   authToken: string;
+  propertyId?: string;
   onChange: (nextImages: string[], nextFeaturedUrl: string) => void;
   showPresets?: boolean;
 }
@@ -50,6 +51,7 @@ export function PropertyImageManager({
   images,
   featuredUrl,
   authToken,
+  propertyId,
   onChange,
   showPresets = false,
 }: PropertyImageManagerProps) {
@@ -62,6 +64,7 @@ export function PropertyImageManager({
   const [replaceTargetIdx, setReplaceTargetIdx] = useState<number | null>(null);
   const [uploadTasks, setUploadTasks] = useState<UploadTaskItem[]>([]);
   const [validationMessages, setValidationMessages] = useState<string[]>([]);
+  const [storageWarningCode, setStorageWarningCode] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [customUrlInput, setCustomUrlInput] = useState('');
 
@@ -104,19 +107,33 @@ export function PropertyImageManager({
       const file = validFiles[i];
       const taskId = initialTasks[i].id;
       try {
-        const result = await uploadPropertyImage(file, authToken, (pct) => {
-          setUploadTasks((prev) =>
-            prev.map((t) =>
-              t.id === taskId
-                ? {
-                    ...t,
-                    progress: pct,
-                    detail: pct < 35 ? 'Optimizing image...' : `Uploading (${pct}%)`,
-                  }
-                : t
-            )
-          );
-        });
+        const result = await uploadPropertyImage(
+          file,
+          authToken,
+          (pct) => {
+            setUploadTasks((prev) =>
+              prev.map((t) =>
+                t.id === taskId
+                  ? {
+                      ...t,
+                      progress: pct,
+                      detail:
+                        pct < 48
+                          ? 'Optimizing image...'
+                          : `Uploading to Firebase Storage (${pct}%)`,
+                    }
+                  : t
+              )
+            );
+          },
+          propertyId
+        );
+
+        if (result.storageBackend === 'firestore-fallback' && result.storageErrorCode) {
+          setStorageWarningCode(result.storageErrorCode);
+        } else if (result.storageBackend === 'firebase-storage') {
+          setStorageWarningCode(null);
+        }
 
         if (!workingImages.includes(result.url)) {
           workingImages = [...workingImages, result.url];
@@ -130,14 +147,20 @@ export function PropertyImageManager({
           result.originalBytes > result.optimizedBytes
             ? Math.round((1 - result.optimizedBytes / result.originalBytes) * 100)
             : 0;
-        const summary =
+        const sizeLabel =
           savedPct > 0
             ? `${formatBytes(result.originalBytes)} → ${formatBytes(result.optimizedBytes)} (${savedPct}% smaller)`
-            : `Ready (${formatBytes(result.optimizedBytes)})`;
+            : `${formatBytes(result.optimizedBytes)}`;
+        const backendLabel =
+          result.storageBackend === 'firebase-storage'
+            ? 'Firebase Storage'
+            : 'Cloud Fallback';
 
         setUploadTasks((prev) =>
           prev.map((t) =>
-            t.id === taskId ? { ...t, progress: 100, status: 'done', detail: summary } : t
+            t.id === taskId
+              ? { ...t, progress: 100, status: 'done', detail: `${sizeLabel} · ${backendLabel}` }
+              : t
           )
         );
       } catch (err) {
@@ -189,18 +212,43 @@ export function PropertyImageManager({
     ]);
 
     try {
-      const result = await uploadPropertyImage(file, authToken, (pct) => {
-        setUploadTasks((prev) =>
-          prev.map((t) =>
-            t.id === taskId ? { ...t, progress: pct, detail: `Uploading (${pct}%)` } : t
-          )
-        );
-      });
+      const result = await uploadPropertyImage(
+        file,
+        authToken,
+        (pct) => {
+          setUploadTasks((prev) =>
+            prev.map((t) =>
+              t.id === taskId
+                ? {
+                    ...t,
+                    progress: pct,
+                    detail:
+                      pct < 48
+                        ? 'Optimizing image...'
+                        : `Uploading to Firebase Storage (${pct}%)`,
+                  }
+                : t
+            )
+          );
+        },
+        propertyId
+      );
+
+      if (result.storageBackend === 'firestore-fallback' && result.storageErrorCode) {
+        setStorageWarningCode(result.storageErrorCode);
+      } else if (result.storageBackend === 'firebase-storage') {
+        setStorageWarningCode(null);
+      }
 
       const oldUrl = normalizedImages[targetIndex];
       const nextImages = normalizedImages.map((url, idx) => (idx === targetIndex ? result.url : url));
       const nextFeatured = resolvedFeatured === oldUrl ? result.url : resolvedFeatured;
       onChange(nextImages, nextFeatured);
+
+      const backendLabel =
+        result.storageBackend === 'firebase-storage'
+          ? 'Firebase Storage'
+          : 'Cloud Fallback';
 
       setUploadTasks([
         {
@@ -208,7 +256,7 @@ export function PropertyImageManager({
           name: file.name,
           progress: 100,
           status: 'done',
-          detail: `Replaced (${formatBytes(result.optimizedBytes)})`,
+          detail: `Replaced (${formatBytes(result.optimizedBytes)}) · ${backendLabel}`,
         },
       ]);
     } catch (uploadErr) {
@@ -331,6 +379,30 @@ export function PropertyImageManager({
               <span>{msg}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Firebase Storage Production Rules Notice (only shown if Storage bucket returns unauthorized) */}
+      {storageWarningCode && (
+        <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2 text-xs text-amber-900 leading-relaxed">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <strong>Firebase Storage bucket returned ({storageWarningCode}) in production mode.</strong>{' '}
+              Your photograph was saved safely to Firestore backup so no work was lost. To upload directly into{' '}
+              <code className="font-mono text-[11px] bg-amber-100 px-1 py-0.5 rounded">credible-analogy-7k4jk.firebasestorage.app</code>, publish the rules from{' '}
+              <code className="font-mono text-[11px] bg-amber-100 px-1 py-0.5 rounded">storage.rules</code> in{' '}
+              <strong>Firebase Console → Storage → Rules</strong>.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStorageWarningCode(null)}
+            className="text-amber-700 hover:text-amber-950 p-0.5 shrink-0"
+            aria-label="Dismiss Storage notice"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 

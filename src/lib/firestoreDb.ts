@@ -143,23 +143,45 @@ function stripFirestoreMeta<T>(docData: Record<string, unknown>): T {
   return rest as unknown as T;
 }
 
-export async function resolveFirebaseAdminSession(user: User): Promise<AuthSession | null> {
-  if (!user.email || !user.emailVerified) {
-    return null;
+export type FirebaseAuthResolution =
+  | { status: 'authorized'; session: AuthSession }
+  | { status: 'unverified'; email: string; uid: string; displayName: string }
+  | { status: 'unauthorized'; email: string; uid: string; displayName: string };
+
+export async function resolveFirebaseAuthState(user: User): Promise<FirebaseAuthResolution> {
+  if (!user.email) {
+    return {
+      status: 'unauthorized',
+      email: '',
+      uid: user.uid,
+      displayName: user.displayName || '',
+    };
   }
+
   const email = user.email.trim().toLowerCase();
+  const displayName = user.displayName || '';
+
+  if (!user.emailVerified) {
+    return {
+      status: 'unverified',
+      email,
+      uid: user.uid,
+      displayName,
+    };
+  }
+
   const token = await user.getIdToken();
 
   if (email === BOOTSTRAP_SUPER_ADMIN_EMAIL) {
     const adminRef = doc(db, 'admins', user.uid);
-    const displayName = user.displayName || 'Srinivas Murthy B H';
+    const resolvedName = displayName || 'Srinivas Murthy B H';
     try {
       await setDoc(
         adminRef,
         {
           uid: user.uid,
           email,
-          name: displayName,
+          name: resolvedName,
           role: 'SUPER ADMIN',
           serverUpdatedAt: serverTimestamp(),
         },
@@ -169,12 +191,15 @@ export async function resolveFirebaseAdminSession(user: User): Promise<AuthSessi
       console.error('Could not sync super admin UID record:', err);
     }
     return {
-      token,
-      uid: user.uid,
-      user: {
-        name: displayName,
-        email,
-        role: 'SUPER ADMIN',
+      status: 'authorized',
+      session: {
+        token,
+        uid: user.uid,
+        user: {
+          name: resolvedName,
+          email,
+          role: 'SUPER ADMIN',
+        },
       },
     };
   }
@@ -182,24 +207,42 @@ export async function resolveFirebaseAdminSession(user: User): Promise<AuthSessi
   try {
     const snap = await getDoc(doc(db, 'admins', user.uid));
     if (!snap.exists()) {
-      return null;
+      return {
+        status: 'unauthorized',
+        email,
+        uid: user.uid,
+        displayName,
+      };
     }
     const data = snap.data() as { name?: string; role?: string };
     if (data.role !== 'SUPER ADMIN' && data.role !== 'PROPERTY LEAD') {
-      return null;
+      return {
+        status: 'unauthorized',
+        email,
+        uid: user.uid,
+        displayName,
+      };
     }
     return {
-      token,
-      uid: user.uid,
-      user: {
-        name: data.name || user.displayName || email,
-        email,
-        role: data.role,
+      status: 'authorized',
+      session: {
+        token,
+        uid: user.uid,
+        user: {
+          name: data.name || displayName || email,
+          email,
+          role: data.role,
+        },
       },
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, `admins/${user.uid}`);
   }
+}
+
+export async function resolveFirebaseAdminSession(user: User): Promise<AuthSession | null> {
+  const resolved = await resolveFirebaseAuthState(user);
+  return resolved.status === 'authorized' ? resolved.session : null;
 }
 
 export async function writeAuditLog(params: {
@@ -1441,4 +1484,90 @@ export async function ensureDailyAutomaticBackup(session: AuthSession): Promise<
   } catch (err) {
     console.error('Automatic daily backup skipped:', err);
   }
+}
+
+export async function grantAdminAccessByUidInDb(
+  payload: {
+    uid: string;
+    email: string;
+    name: string;
+    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
+  },
+  session: AuthSession,
+  adminUsers: AdminUser[]
+): Promise<AdminUser> {
+  if (session.user.role !== 'SUPER ADMIN') {
+    throw new Error('Only Super Administrators can grant workspace roles.');
+  }
+
+  const cleanUid = payload.uid.trim();
+  const cleanEmail = payload.email.trim().toLowerCase().slice(0, 140);
+  const cleanName = payload.name.trim().slice(0, 120);
+
+  if (!/^[a-zA-Z0-9_-]{4,128}$/.test(cleanUid)) {
+    throw new Error('Invalid Firebase User UID format.');
+  }
+  if (!cleanEmail || !cleanEmail.includes('@') || cleanEmail.length < 5) {
+    throw new Error('Valid email address is required.');
+  }
+  if (cleanName.length < 2) {
+    throw new Error('Full name must be at least 2 characters.');
+  }
+
+  const userRecordId = `usr_${cleanUid.slice(0, 24)}`;
+  const authEmails = Array.from(
+    new Set([cleanEmail, ...getAuthorizedEmailList(adminUsers, session.user.email)])
+  ).slice(0, 10);
+
+  const directoryEntry: AdminUser = {
+    id: userRecordId,
+    name: cleanName,
+    email: cleanEmail,
+    role: payload.role,
+    status: 'Active',
+    lastActive: 'Granted Just Now',
+  };
+
+  try {
+    await setDoc(doc(db, 'admins', cleanUid), {
+      uid: cleanUid,
+      email: cleanEmail,
+      name: cleanName,
+      role: payload.role,
+      serverUpdatedAt: serverTimestamp(),
+    });
+
+    const userRef = doc(db, 'admin_users', userRecordId);
+    const existingSnap = await getDoc(userRef);
+    if (existingSnap.exists()) {
+      await updateDoc(userRef, {
+        name: cleanName,
+        role: payload.role,
+        status: 'Active',
+        lastActive: directoryEntry.lastActive,
+        authorizedEmails: authEmails,
+        serverUpdatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(userRef, {
+        ...directoryEntry,
+        authorizedEmails: authEmails,
+        serverCreatedAt: serverTimestamp(),
+        serverUpdatedAt: serverTimestamp(),
+      });
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `admins/${cleanUid}`);
+  }
+
+  await writeAuditLog({
+    actorEmail: session.user.email,
+    actorRole: session.user.role,
+    action: 'ADMIN_ROLE_GRANTED',
+    targetType: 'admin_user',
+    targetId: cleanUid,
+    summary: `Granted ${payload.role} access to ${cleanEmail} (UID: ${cleanUid}).`,
+  });
+
+  return directoryEntry;
 }

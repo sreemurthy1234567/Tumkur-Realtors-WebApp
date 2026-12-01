@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { CheckCircle2, X, Scale, MessageCircle } from 'lucide-react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, testConnection } from './lib/firebase.ts';
 import {
-  resolveFirebaseAdminSession,
+  resolveFirebaseAuthState,
   migrateLegacyDataIfNeeded,
   ensureDailyAutomaticBackup,
   subscribePublicPortal,
@@ -19,6 +19,7 @@ import {
   addMandateInDb,
   saveSiteContentInDb,
   createSystemBackupSnapshot,
+  grantAdminAccessByUidInDb,
 } from './lib/firestoreDb.ts';
 import {
   INITIAL_PROPERTIES,
@@ -36,7 +37,7 @@ import { HomePage } from './components/public/HomePage.tsx';
 import { AgriculturalPage } from './components/public/AgriculturalPage.tsx';
 import { ResidentialIndustrialPage } from './components/public/ResidentialIndustrialPage.tsx';
 import { SellPropertyPage } from './components/public/SellPropertyPage.tsx';
-import { AdminLogin } from './components/admin/AdminLogin.tsx';
+import { AdminLogin, type PendingAdminAuthState } from './components/admin/AdminLogin.tsx';
 import { AdminWorkspace } from './components/admin/AdminWorkspace.tsx';
 import type {
   PublicRoute,
@@ -77,6 +78,8 @@ export default function App() {
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [pendingAuthState, setPendingAuthState] = useState<PendingAdminAuthState | null>(null);
+  const suppressNextSignOutNoticeClearRef = useRef(false);
 
   const [modalProperty, setModalProperty] = useState<Property | null>(null);
   const [modalMode, setModalMode] = useState<'details' | 'visit' | 'tour'>('details');
@@ -179,20 +182,44 @@ export default function App() {
     const unsubAuth = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser) {
         setSession(null);
+        if (suppressNextSignOutNoticeClearRef.current) {
+          suppressNextSignOutNoticeClearRef.current = false;
+        } else {
+          setPendingAuthState(null);
+        }
         setAuthReady(true);
         return;
       }
       try {
-        const resolved = await resolveFirebaseAdminSession(firebaseUser);
-        if (!resolved) {
-          await signOut(auth);
+        const resolution = await resolveFirebaseAuthState(firebaseUser);
+        if (resolution.status === 'unverified') {
+          // Keep Firebase Auth session alive so AdminLogin can resend verification and reload()
           setSession(null);
+          setPendingAuthState({
+            type: 'unverified',
+            email: resolution.email,
+            uid: resolution.uid,
+          });
           setAuthReady(true);
           return;
         }
-        await migrateLegacyDataIfNeeded(resolved);
-        ensureDailyAutomaticBackup(resolved);
-        setSession(resolved);
+        if (resolution.status === 'unauthorized') {
+          setSession(null);
+          setPendingAuthState({
+            type: 'unauthorized',
+            email: resolution.email,
+            uid: resolution.uid,
+          });
+          suppressNextSignOutNoticeClearRef.current = true;
+          await signOut(auth);
+          setAuthReady(true);
+          return;
+        }
+
+        setPendingAuthState(null);
+        await migrateLegacyDataIfNeeded(resolution.session);
+        ensureDailyAutomaticBackup(resolution.session);
+        setSession(resolution.session);
         if (
           typeof window !== 'undefined' &&
           window.location.pathname.replace(/\/+$/, '') === ADMIN_LOGIN_PATH
@@ -546,6 +573,25 @@ export default function App() {
     setSiteContent(updated);
   };
 
+  const handleGrantAdminAccess = async (payload: {
+    uid: string;
+    email: string;
+    name: string;
+    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
+  }) => {
+    if (!session) {
+      await handleLogout();
+      return;
+    }
+    const granted = await grantAdminAccessByUidInDb(payload, session, adminUsers);
+    setAdminUsers((prev) =>
+      prev.some((u) => u.id === granted.id)
+        ? prev.map((u) => (u.id === granted.id ? granted : u))
+        : [...prev, granted]
+    );
+    notify(`Activated ${granted.role} access for ${granted.email}.`);
+  };
+
   const openModal = (property: Property, mode: 'details' | 'visit' | 'tour' = 'details') => {
     setModalProperty(property);
     setModalMode(mode);
@@ -598,6 +644,8 @@ export default function App() {
       {activeRoute === 'admin-login' && (
         <AdminLogin
           siteContent={siteContent}
+          pendingAuthState={pendingAuthState}
+          onClearPendingAuth={() => setPendingAuthState(null)}
           onLoginSuccess={handleLoginSuccess}
           onBackToSite={() => handleNavigate('home')}
         />
@@ -625,6 +673,7 @@ export default function App() {
           onSaveCms={handleSaveCms}
           onCreateBackup={handleCreateBackup}
           onRestoreDeletedProperty={handleRestoreDeletedProperty}
+          onGrantAdminAccess={handleGrantAdminAccess}
           onNotify={notify}
         />
       )}

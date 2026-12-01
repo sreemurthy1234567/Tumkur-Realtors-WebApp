@@ -1208,6 +1208,7 @@ export function ManageProperties({
                 images={modalImages}
                 featuredUrl={modalFeaturedUrl}
                 authToken={authToken}
+                propertyId={imagesModalProp.id}
                 onChange={(nextImages, nextFeatured) => {
                   setModalImages(nextImages);
                   setModalFeaturedUrl(nextFeatured);

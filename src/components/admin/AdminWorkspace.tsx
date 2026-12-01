@@ -67,6 +67,12 @@ interface AdminWorkspaceProps {
   onSaveCms: (patch: Partial<SiteContent>) => Promise<void>;
   onCreateBackup?: () => Promise<void>;
   onRestoreDeletedProperty?: (record: DeletedPropertyRecord) => Promise<void>;
+  onGrantAdminAccess?: (payload: {
+    uid: string;
+    email: string;
+    name: string;
+    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
+  }) => Promise<void>;
   onNotify: (msg: string) => void;
 }
 
@@ -91,6 +97,7 @@ export function AdminWorkspace({
   onSaveCms,
   onCreateBackup,
   onRestoreDeletedProperty,
+  onGrantAdminAccess,
   onNotify,
 }: AdminWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -536,7 +543,13 @@ export function AdminWorkspace({
 
           {activeTab === 'media' && <MediaLibraryView properties={properties} />}
 
-          {activeTab === 'users' && <AdminUsersView adminUsers={adminUsers} />}
+          {activeTab === 'users' && (
+            <AdminUsersView
+              adminUsers={adminUsers}
+              userRole={session.user.role}
+              onGrantAdminAccess={onGrantAdminAccess}
+            />
+          )}
         </main>
       </div>
     </div>

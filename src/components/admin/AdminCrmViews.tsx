@@ -1196,7 +1196,7 @@ export function CmsEditorView({
 
 /* 5. Media Library View */
 export function MediaLibraryView({ properties }: { properties: Property[] }) {
-  const assets = [
+  const curatedAssets = [
     { title: 'Tumakuru District Aerial Master', url: IMAGE_ASSETS.heroAerial, tag: 'Hero Banner' },
     { title: 'Coconut & Areca Commercial Estate', url: IMAGE_ASSETS.agriCoconut, tag: 'Agricultural' },
     { title: 'Farmhouse & Mango Orchard Retreat', url: IMAGE_ASSETS.agriFarmhouse, tag: 'Agricultural' },
@@ -1205,50 +1205,157 @@ export function MediaLibraryView({ properties }: { properties: Property[] }) {
     { title: 'KIADB Vasanthanarasapura Logistics Shed', url: IMAGE_ASSETS.indKiadb, tag: 'Industrial' },
   ];
 
+  const curatedUrls = new Set<string>(curatedAssets.map((a) => a.url));
+  const uploadedAssetMap = new Map<
+    string,
+    { url: string; propertyCode: string; propertyTitle: string; sourceLabel: string }
+  >();
+
+  for (const prop of properties) {
+    const urls = prop.images && prop.images.length > 0 ? prop.images : [prop.imageUrl];
+    for (const rawUrl of urls) {
+      if (!rawUrl || curatedUrls.has(rawUrl) || uploadedAssetMap.has(rawUrl)) continue;
+      const sourceLabel = rawUrl.includes('firebasestorage.googleapis.com')
+        ? 'Firebase Storage'
+        : rawUrl.startsWith('media://')
+          ? 'Cloud Firestore Media'
+          : 'Uploaded Asset';
+      uploadedAssetMap.set(rawUrl, {
+        url: rawUrl,
+        propertyCode: prop.code,
+        propertyTitle: prop.title,
+        sourceLabel,
+      });
+    }
+  }
+  const uploadedAssets = Array.from(uploadedAssetMap.values());
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
         <span className="text-xs font-bold uppercase tracking-widest text-[#AC2A5E]">
           Verified Visual Assets · 16:9 Format
         </span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B1C1A] mt-0.5">
-          Curated Photography & Media Library
+          Property Photographs &amp; Media Library
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {assets.map((asset) => {
-          const usedCount = properties.filter((p) => p.imageUrl === asset.url).length;
-          return (
-            <div
-              key={asset.url}
-              className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl overflow-hidden flex flex-col"
-            >
-              <div className="aspect-video bg-[#EFEEEB]">
-                <ImageWithFallback
-                  src={asset.url}
-                  alt={asset.title}
-                  className="w-full h-full object-cover"
-                />
+      {uploadedAssets.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-[#1B1C1A]">
+              Uploaded Property Photographs ({uploadedAssets.length})
+            </h2>
+            <span className="text-xs text-[#45474B]">Synced to Property Records &amp; Cloud Storage</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {uploadedAssets.map((asset) => (
+              <div
+                key={asset.url}
+                className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl overflow-hidden flex flex-col"
+              >
+                <div className="aspect-video bg-[#EFEEEB] relative">
+                  <ImageWithFallback
+                    src={asset.url}
+                    alt={asset.propertyTitle}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0F1115]/80 text-white text-[10px] font-bold">
+                    {asset.sourceLabel}
+                  </span>
+                </div>
+                <div className="p-4 flex flex-col gap-0.5">
+                  <div className="text-xs font-mono font-bold text-[#AC2A5E]">{asset.propertyCode}</div>
+                  <div className="text-sm font-semibold text-[#1B1C1A] truncate">{asset.propertyTitle}</div>
+                </div>
               </div>
-              <div className="p-4 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#1B1C1A] truncate">{asset.title}</div>
-                  <div className="text-xs text-[#45474B] tabular-nums">
-                    {asset.tag} · Used in {usedCount} listings
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-lg font-bold text-[#1B1C1A]">
+          Curated Tumakuru Stock Photography
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {curatedAssets.map((asset) => {
+            const usedCount = properties.filter(
+              (p) => p.imageUrl === asset.url || p.images?.includes(asset.url)
+            ).length;
+            return (
+              <div
+                key={asset.url}
+                className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl overflow-hidden flex flex-col"
+              >
+                <div className="aspect-video bg-[#EFEEEB]">
+                  <ImageWithFallback
+                    src={asset.url}
+                    alt={asset.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-4 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#1B1C1A] truncate">{asset.title}</div>
+                    <div className="text-xs text-[#45474B] tabular-nums">
+                      {asset.tag} · Used in {usedCount} listings
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
 
 /* 6. Admin Users & Roles View */
-export function AdminUsersView({ adminUsers }: { adminUsers: AdminUser[] }) {
+export function AdminUsersView({
+  adminUsers,
+  userRole = 'PROPERTY LEAD',
+  onGrantAdminAccess,
+}: {
+  adminUsers: AdminUser[];
+  userRole?: 'SUPER ADMIN' | 'PROPERTY LEAD';
+  onGrantAdminAccess?: (payload: {
+    uid: string;
+    email: string;
+    name: string;
+    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
+  }) => Promise<void>;
+}) {
+  const [uid, setUid] = useState('');
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [role, setRole] = useState<'SUPER ADMIN' | 'PROPERTY LEAD'>('PROPERTY LEAD');
+  const [submitting, setSubmitting] = useState(false);
+  const [grantError, setGrantError] = useState('');
+  const [grantSuccess, setGrantSuccess] = useState('');
+
+  const handleGrantSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!onGrantAdminAccess) return;
+    setGrantError('');
+    setGrantSuccess('');
+    setSubmitting(true);
+    try {
+      await onGrantAdminAccess({ uid, email, name, role });
+      setGrantSuccess(`Activated ${role} access for ${email.trim().toLowerCase()}.`);
+      setUid('');
+      setEmail('');
+      setName('');
+      setRole('PROPERTY LEAD');
+    } catch (err) {
+      setGrantError(err instanceof Error ? err.message : 'Unable to grant admin role.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -1256,7 +1363,7 @@ export function AdminUsersView({ adminUsers }: { adminUsers: AdminUser[] }) {
           Access Control · Security Governance
         </span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B1C1A] mt-0.5">
-          Admin Users & Advisory Roles
+          Admin Users &amp; Advisory Roles
         </h1>
       </div>
 
@@ -1296,6 +1403,102 @@ export function AdminUsersView({ adminUsers }: { adminUsers: AdminUser[] }) {
           </table>
         </div>
       </div>
+
+      {userRole === 'SUPER ADMIN' && onGrantAdminAccess && (
+        <section className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl p-6 flex flex-col gap-4 max-w-3xl">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#AC2A5E]">
+              Super Admin Provisioning · Email/Password Onboarding
+            </span>
+            <h2 className="font-display text-lg font-bold text-[#1B1C1A] mt-0.5">
+              Activate Team Member Account (By Firebase UID)
+            </h2>
+            <p className="text-xs text-[#45474B] mt-0.5">
+              When a colleague creates an account on the login page and verifies their email, enter their Firebase User UID and email below to activate CMS access.
+            </p>
+          </div>
+
+          {grantError && (
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+              {grantError}
+            </div>
+          )}
+          {grantSuccess && (
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span>{grantSuccess}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleGrantSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="grant-uid" className="text-xs font-semibold text-[#1B1C1A]">
+                Firebase User UID *
+              </label>
+              <input
+                id="grant-uid"
+                type="text"
+                required
+                placeholder="Paste user UID from login screen or Firebase Auth"
+                value={uid}
+                onChange={(e) => setUid(e.target.value)}
+                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm font-mono text-[#1B1C1A]"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="grant-email" className="text-xs font-semibold text-[#1B1C1A]">
+                Verified Email Address *
+              </label>
+              <input
+                id="grant-email"
+                type="email"
+                required
+                placeholder="colleague@tumkurrealtors.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="grant-name" className="text-xs font-semibold text-[#1B1C1A]">
+                Executive Name *
+              </label>
+              <input
+                id="grant-name"
+                type="text"
+                required
+                placeholder="Full Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="grant-role" className="text-xs font-semibold text-[#1B1C1A]">
+                Role Clearance
+              </label>
+              <select
+                id="grant-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'SUPER ADMIN' | 'PROPERTY LEAD')}
+                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
+              >
+                <option value="PROPERTY LEAD">PROPERTY LEAD</option>
+                <option value="SUPER ADMIN">SUPER ADMIN</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2 flex justify-end pt-1">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="h-10 px-5 rounded-lg bg-[#0F1115] hover:bg-[#AC2A5E] text-white text-xs font-semibold transition-colors disabled:opacity-60"
+              >
+                {submitting ? 'Activating...' : 'Grant Workspace Access'}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

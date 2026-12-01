@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for Tumkur Realtors Property Media
+// Bucket: credible-analogy-7k4jk.firebasestorage.app
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Property portfolio photographs: public read for website visitors,
+    // authenticated verified-email upload & cleanup with strict image/size limits.
+    match /properties/{propertyFolder}/{fileName} {
+      allow read: if propertyFolder.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && fileName.matches('^[a-zA-Z0-9_.\\-]{1,160}$');
+
+      allow write: if request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && propertyFolder.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && fileName.matches('^[a-zA-Z0-9_.\\-]{1,160}$')
+        && (
+          request.resource == null
+          || (
+            request.resource.size <= 10 * 1024 * 1024
+            && request.resource.contentType.matches('image/(jpeg|png|webp)')
+          )
+        );
+    }
+
+    // Deny all other bucket paths by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
