@@ -39,7 +39,9 @@ import { AgriculturalPage } from './components/public/AgriculturalPage.tsx';
 import { ResidentialIndustrialPage } from './components/public/ResidentialIndustrialPage.tsx';
 import { SellPropertyPage } from './components/public/SellPropertyPage.tsx';
 import { AdminLogin } from './components/admin/AdminLogin.tsx';
+import { ResetPasswordPage } from './components/admin/ResetPasswordPage.tsx';
 import { AdminWorkspace } from './components/admin/AdminWorkspace.tsx';
+import { isPasswordResetActionUrl } from './lib/passwordReset.ts';
 import type {
   PublicRoute,
   Property,
@@ -58,9 +60,20 @@ import type {
 
 const FAVORITES_STORAGE_KEY = 'tumkur_favorite_ids';
 const ADMIN_LOGIN_PATH = '/admin/login';
+const RESET_PASSWORD_PATH = '/reset-password';
+const FIREBASE_AUTH_ACTION_PATH = '/__/auth/action';
 
 function getInitialRouteFromUrl(): PublicRoute {
   if (typeof window !== 'undefined') {
+    if (
+      isPasswordResetActionUrl(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash
+      )
+    ) {
+      return 'reset-password';
+    }
     const cleanPath = window.location.pathname.replace(/\/+$/, '');
     if (cleanPath === ADMIN_LOGIN_PATH) {
       return 'admin-login';
@@ -83,6 +96,10 @@ export default function App() {
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [resetLoginNotice, setResetLoginNotice] = useState<{
+    email: string;
+    completed: boolean;
+  } | null>(null);
 
   const [modalProperty, setModalProperty] = useState<Property | null>(null);
   const [modalMode, setModalMode] = useState<'details' | 'visit' | 'tour'>('details');
@@ -173,11 +190,19 @@ export default function App() {
     setCompareModalOpen(false);
   }, []);
 
-  // Verify Firestore connectivity and restore Firebase Auth session across refreshes
+  // Verify Firestore connectivity and ensure opening the URL always requires explicit login
   useEffect(() => {
     testConnection();
     try {
       localStorage.removeItem('tumkur_admin_session');
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith('firebase:authUser:') || key.startsWith('firebase:persistence:')) {
+          localStorage.removeItem(key);
+        }
+      }
+      if (typeof indexedDB !== 'undefined') {
+        indexedDB.deleteDatabase('firebaseLocalStorageDb');
+      }
     } catch {
       // Ignore storage errors
     }
@@ -199,12 +224,6 @@ export default function App() {
         await migrateLegacyDataIfNeeded(resolved);
         ensureDailyAutomaticBackup(resolved);
         setSession(resolved);
-        if (
-          typeof window !== 'undefined' &&
-          window.location.pathname.replace(/\/+$/, '') === ADMIN_LOGIN_PATH
-        ) {
-          setActiveRoute('admin');
-        }
       } catch (err) {
         console.error('Auth initialization error:', err);
       } finally {
@@ -265,15 +284,27 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const cleanPath = window.location.pathname.replace(/\/+$/, '');
-      if (cleanPath === ADMIN_LOGIN_PATH) {
-        setActiveRoute(session ? 'admin' : 'admin-login');
-      } else if (activeRoute === 'admin-login' || activeRoute === 'admin') {
+      if (
+        isPasswordResetActionUrl(
+          window.location.pathname,
+          window.location.search,
+          window.location.hash
+        )
+      ) {
+        setActiveRoute('reset-password');
+      } else if (cleanPath === ADMIN_LOGIN_PATH) {
+        setActiveRoute('admin-login');
+      } else if (
+        activeRoute === 'admin-login' ||
+        activeRoute === 'reset-password' ||
+        activeRoute === 'admin'
+      ) {
         setActiveRoute('home');
       }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [activeRoute, session]);
+  }, [activeRoute]);
 
   const publicProperties = properties.filter((p) => p.status === 'published' || p.status === 'sold');
   const activeModalProperty = modalProperty
@@ -343,17 +374,22 @@ export default function App() {
   }, [activeModalProperty, siteContent]);
 
   const handleNavigate = (route: PublicRoute, segmentOrSection?: string) => {
-    if (route === 'admin-login' && session) {
-      setActiveRoute('admin');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    const cleanPath = window.location.pathname.replace(/\/+$/, '');
     if (route === 'admin-login') {
-      if (window.location.pathname.replace(/\/+$/, '') !== ADMIN_LOGIN_PATH) {
+      if (cleanPath !== ADMIN_LOGIN_PATH || Boolean(window.location.search)) {
         window.history.pushState({}, '', ADMIN_LOGIN_PATH);
       }
+    } else if (route === 'reset-password') {
+      if (cleanPath !== RESET_PASSWORD_PATH) {
+        window.history.pushState({}, '', RESET_PASSWORD_PATH);
+      }
     } else if (route !== 'admin') {
-      if (window.location.pathname.replace(/\/+$/, '') === ADMIN_LOGIN_PATH) {
+      if (
+        cleanPath === ADMIN_LOGIN_PATH ||
+        cleanPath === RESET_PASSWORD_PATH ||
+        cleanPath === FIREBASE_AUTH_ACTION_PATH ||
+        Boolean(window.location.search)
+      ) {
         window.history.pushState({}, '', '/');
       }
     }
@@ -606,7 +642,12 @@ export default function App() {
   const handleExploreAvailable = () => {
     setModalProperty(null);
     setAvailabilityFilter('available');
-    if (activeRoute === 'sell' || activeRoute === 'admin-login' || activeRoute === 'admin') {
+    if (
+      activeRoute === 'sell' ||
+      activeRoute === 'admin-login' ||
+      activeRoute === 'reset-password' ||
+      activeRoute === 'admin'
+    ) {
       handleNavigate('home', 'featured-properties');
     } else if (activeRoute === 'home') {
       setTimeout(() => {
@@ -650,8 +691,35 @@ export default function App() {
       {activeRoute === 'admin-login' && (
         <AdminLogin
           siteContent={siteContent}
+          prefillEmail={resetLoginNotice?.email}
+          resetCompleted={resetLoginNotice?.completed}
+          onDismissResetBanner={() => setResetLoginNotice(null)}
           onLoginSuccess={handleLoginSuccess}
-          onBackToSite={() => handleNavigate('home')}
+          onBackToSite={() => {
+            setResetLoginNotice(null);
+            handleNavigate('home');
+          }}
+        />
+      )}
+
+      {activeRoute === 'reset-password' && (
+        <ResetPasswordPage
+          siteContent={siteContent}
+          onNavigateToLogin={(prefillEmail, resetCompleted) => {
+            if (prefillEmail || resetCompleted) {
+              setResetLoginNotice({
+                email: prefillEmail || '',
+                completed: Boolean(resetCompleted),
+              });
+            } else {
+              setResetLoginNotice(null);
+            }
+            handleNavigate('admin-login');
+          }}
+          onBackToSite={() => {
+            setResetLoginNotice(null);
+            handleNavigate('home');
+          }}
         />
       )}
 
@@ -684,7 +752,9 @@ export default function App() {
         />
       )}
 
-      {activeRoute !== 'admin-login' && !(activeRoute === 'admin' && session) && (
+      {activeRoute !== 'admin-login' &&
+        activeRoute !== 'reset-password' &&
+        !(activeRoute === 'admin' && session) && (
         <>
           <PublicHeader
             activeRoute={activeRoute}

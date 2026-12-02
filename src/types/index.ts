@@ -8,6 +8,7 @@ export type PublicRoute =
   | 'residential-industrial'
   | 'sell'
   | 'admin-login'
+  | 'reset-password'
   | 'admin';
 
 export type AdminTab =

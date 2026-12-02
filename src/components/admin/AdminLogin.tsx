@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   ShieldCheck,
   KeyRound,
@@ -12,33 +12,50 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import {
-  signInWithPopup,
   signInWithEmailAndPassword,
-  sendPasswordResetEmail,
   sendEmailVerification,
   signOut,
 } from 'firebase/auth';
-import { auth, googleAuthProvider } from '../../lib/firebase.ts';
+import { auth } from '../../lib/firebase.ts';
 import { resolveFirebaseAdminSession } from '../../lib/firestoreDb.ts';
+import { sendAdminPasswordResetEmail } from '../../lib/passwordReset.ts';
 import { BrandMark } from '../BrandMark.tsx';
 import type { AuthSession, SiteContent } from '../../types/index.ts';
 
 interface AdminLoginProps {
   siteContent: SiteContent;
+  prefillEmail?: string;
+  resetCompleted?: boolean;
+  onDismissResetBanner?: () => void;
   onLoginSuccess: (session: AuthSession) => void;
   onBackToSite: () => void;
 }
 
-export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminLoginProps) {
-  const [email, setEmail] = useState('');
+export function AdminLogin({
+  siteContent,
+  prefillEmail = '',
+  resetCompleted = false,
+  onDismissResetBanner,
+  onLoginSuccess,
+  onBackToSite,
+}: AdminLoginProps) {
+  const [email, setEmail] = useState(prefillEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLockOn, setCapsLockOn] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   const [showResetModal, setShowResetModal] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [resetSending, setResetSending] = useState(false);
+  const [resetError, setResetError] = useState('');
   const [resetDispatched, setResetDispatched] = useState(false);
+
+  useEffect(() => {
+    if (prefillEmail) {
+      setEmail(prefillEmail);
+    }
+  }, [prefillEmail]);
 
   const strengthScore =
     !password ? 0 : password.length < 6 ? 1 : password.length < 10 ? 2 : 4;
@@ -51,32 +68,6 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
           ? 'Moderate'
           : 'Optimal (256-Bit)';
 
-  const handleGoogleSignIn = async () => {
-    setError('');
-    setGoogleLoading(true);
-    try {
-      const cred = await signInWithPopup(auth, googleAuthProvider);
-      const session = await resolveFirebaseAdminSession(cred.user);
-      if (!session) {
-        await signOut(auth);
-        setError(
-          `Access denied: ${cred.user.email || 'This account'} is not authorized for Tumkur Realtors Admin Workspace.`
-        );
-        setGoogleLoading(false);
-        return;
-      }
-      onLoginSuccess(session);
-    } catch (err) {
-      const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/popup-closed-by-user') {
-        setError('Google sign-in popup was closed before completing authentication.');
-      } else {
-        setError('Unable to complete Google sign-in. Please verify popup permissions and try again.');
-      }
-      setGoogleLoading(false);
-    }
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
@@ -87,7 +78,7 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
         await sendEmailVerification(cred.user).catch(() => {});
         await signOut(auth);
         setError(
-          'Your email address is not verified yet. A verification link has been sent to your inbox — verify it and sign in again, or use "Sign in with Google".'
+          'Your email address is not verified yet. A verification link has been sent to your inbox — please verify it and sign in again.'
         );
         setLoading(false);
         return;
@@ -99,40 +90,70 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
         setLoading(false);
         return;
       }
+      onDismissResetBanner?.();
       onLoginSuccess(session);
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
       if (code === 'auth/operation-not-allowed') {
-        setError(
-          'Email/password login is not enabled on this project. Please use "Sign in with Google" above.'
-        );
+        setError('Email/password authentication is not enabled in Firebase Authentication.');
       } else if (
         code === 'auth/invalid-credential' ||
         code === 'auth/wrong-password' ||
         code === 'auth/user-not-found'
       ) {
-        setError('Invalid administrative credentials.');
+        setError(
+          'Invalid administrative credentials. Please confirm the exact email and new password (check Caps Lock or click the eye icon), and ensure this email has Email/Password sign-in enabled in Firebase Console → Authentication → Users.'
+        );
+      } else if (code === 'auth/too-many-requests') {
+        setError(
+          'Too many failed sign-in attempts. Please wait a few minutes before trying again or reset your password.'
+        );
+      } else if (code === 'auth/user-disabled') {
+        setError('This administrator account has been disabled in Firebase Authentication.');
+      } else if (code === 'auth/network-request-failed') {
+        setError('Network error contacting Firebase Authentication. Please check your connection and try again.');
       } else {
-        setError('Authentication failed. Please use "Sign in with Google" or check your credentials.');
+        setError('Authentication failed. Please check your email and password and try again.');
       }
       setLoading(false);
     }
   };
 
+  const handlePasswordKeyCheck = (e: KeyboardEvent<HTMLInputElement>) => {
+    setCapsLockOn(e.getModifierState('CapsLock'));
+  };
+
+  const handleOpenResetModal = () => {
+    setResetError('');
+    setResetDispatched(false);
+    setRecoveryEmail(email.trim());
+    setShowResetModal(true);
+  };
+
+  const handleCloseResetModal = () => {
+    setShowResetModal(false);
+    setResetDispatched(false);
+    setResetError('');
+    setResetSending(false);
+  };
+
   const handleDispatchReset = async (e: FormEvent) => {
     e.preventDefault();
-    if (!recoveryEmail.trim()) return;
+    if (!recoveryEmail.trim() || resetSending) return;
+    setResetError('');
+    setResetSending(true);
     try {
-      await sendPasswordResetEmail(auth, recoveryEmail.trim());
-    } catch {
-      // Do not leak user existence
+      await sendAdminPasswordResetEmail(recoveryEmail.trim());
+      setResetDispatched(true);
+    } catch (err) {
+      setResetError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to send password reset email. Please try again.'
+      );
+    } finally {
+      setResetSending(false);
     }
-    setResetDispatched(true);
-    setTimeout(() => {
-      setShowResetModal(false);
-      setResetDispatched(false);
-      setRecoveryEmail('');
-    }, 1800);
   };
 
   return (
@@ -222,44 +243,33 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
               </p>
             </div>
 
-            {error && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                {error}
+            {resetCompleted && (
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <span>
+                    Password updated{prefillEmail ? ` for ${prefillEmail}` : ''}. Enter your new
+                    password below to access the Admin Workspace.
+                  </span>
+                </div>
+                {onDismissResetBanner && (
+                  <button
+                    type="button"
+                    onClick={onDismissResetBanner}
+                    className="text-emerald-700 hover:text-emerald-900"
+                    aria-label="Dismiss reset notice"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={googleLoading || loading}
-              className="w-full h-11 rounded-lg bg-[#FFFFFF] hover:bg-[#F5F3F0] border border-[#D6D4CE] text-sm font-semibold text-[#1B1C1A] inline-flex items-center justify-center gap-2.5 shadow-xs transition-colors disabled:opacity-60"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                />
-              </svg>
-              <span>{googleLoading ? 'Verifying Google Session...' : 'Sign in with Google'}</span>
-            </button>
-
-            <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#76777B]">
-              <span className="flex-1 h-px bg-[#E4E2DF]" />
-              <span>Or Corporate Credentials</span>
-              <span className="flex-1 h-px bg-[#E4E2DF]" />
-            </div>
+            {error && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium leading-relaxed">
+                {error}
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} autoComplete="off" className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
@@ -275,7 +285,10 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
                   autoComplete="off"
                   placeholder="Enter authorized admin email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError('');
+                  }}
                   className="h-11 px-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0F1115]"
                 />
               </div>
@@ -287,7 +300,7 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
                   </label>
                   <button
                     type="button"
-                    onClick={() => setShowResetModal(true)}
+                    onClick={handleOpenResetModal}
                     className="text-xs font-semibold text-[#AC2A5E] hover:text-[#8C0B46]"
                   >
                     Forgot Password?
@@ -303,7 +316,12 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
                     autoComplete="new-password"
                     placeholder="Enter security password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={handlePasswordKeyCheck}
+                    onKeyUp={handlePasswordKeyCheck}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError('');
+                    }}
                     className="w-full h-11 pl-10 pr-10 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0F1115]"
                   />
                   <button
@@ -315,6 +333,16 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {capsLockOn && (
+                  <span className="text-[11px] font-medium text-amber-700">
+                    Caps Lock is ON.
+                  </span>
+                )}
+                {password.length > 0 && password.trim() !== password && (
+                  <span className="text-[11px] font-medium text-amber-700">
+                    Note: Password starts or ends with a space character.
+                  </span>
+                )}
 
                 {/* Strength meter */}
                 <div className="pt-1 flex flex-col gap-1">
@@ -377,10 +405,10 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
         >
           <div className="w-full max-w-md bg-[#FFFFFF] rounded-xl border border-[#E4E2DF] shadow-2xl p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#1B1C1A]">Reset Security Key</h3>
+              <h3 className="font-display text-lg font-bold text-[#1B1C1A]">Reset Admin Password</h3>
               <button
                 type="button"
-                onClick={() => setShowResetModal(false)}
+                onClick={handleCloseResetModal}
                 className="text-[#76777B] hover:text-[#1B1C1A]"
                 aria-label="Close reset dialog"
               >
@@ -388,19 +416,49 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
               </button>
             </div>
             {resetDispatched ? (
-              <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
-                <span>Recovery instructions dispatched to authorized administrative contact.</span>
+              <div className="flex flex-col gap-4">
+                <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-start gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                  <div className="flex flex-col gap-1">
+                    <span className="font-semibold">Password reset instructions sent</span>
+                    <span>
+                      If an administrator account exists for that email, check your inbox (and spam
+                      folder) and open the newest reset link to set a new password.
+                    </span>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setResetDispatched(false)}
+                    className="px-3.5 py-2 rounded-lg bg-[#F5F3F0] text-xs font-semibold text-[#1B1C1A]"
+                  >
+                    Resend Link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseResetModal}
+                    className="px-4 py-2 rounded-lg bg-[#0F1115] text-xs font-semibold text-white"
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleDispatchReset} className="flex flex-col gap-4">
                 <p className="text-xs text-[#45474B] leading-relaxed">
-                  Enter your designated Tumkur Realtors corporate email to trigger an authorization token.
+                  Enter your registered Tumkur Realtors administrator email address to receive a
+                  single-use password reset link.
                 </p>
+                {resetError && (
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {resetError}
+                  </div>
+                )}
                 <input
                   type="email"
                   required
-                  placeholder="Enter your corporate email"
+                  placeholder="Enter your registered admin email"
                   value={recoveryEmail}
                   onChange={(e) => setRecoveryEmail(e.target.value)}
                   className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
@@ -408,16 +466,17 @@ export function AdminLogin({ siteContent, onLoginSuccess, onBackToSite }: AdminL
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowResetModal(false)}
+                    onClick={handleCloseResetModal}
                     className="px-4 py-2 rounded-lg bg-[#F5F3F0] text-xs font-semibold text-[#1B1C1A]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-lg bg-[#0F1115] text-xs font-semibold text-white"
+                    disabled={resetSending}
+                    className="px-4 py-2 rounded-lg bg-[#0F1115] text-xs font-semibold text-white disabled:opacity-60"
                   >
-                    Dispatch Token
+                    {resetSending ? 'Sending Link...' : 'Send Reset Link'}
                   </button>
                 </div>
               </form>
