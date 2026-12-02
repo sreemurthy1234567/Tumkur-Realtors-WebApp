@@ -166,6 +166,18 @@ service cloud.firestore {
         && isAuthorizedEmailList(data.authorizedEmails);
     }
 
+    function isValidSellerMedia(data) {
+      return data.keys().hasAll(['mediaId', 'submissionId', 'mimeType', 'dataUrl', 'sizeBytes', 'authorizedEmails', 'serverCreatedAt'])
+        && data.keys().hasOnly(['mediaId', 'submissionId', 'mimeType', 'dataUrl', 'sizeBytes', 'authorizedEmails', 'serverCreatedAt'])
+        && isValidId(data.mediaId)
+        && isValidId(data.submissionId)
+        && data.mimeType in ['image/jpeg', 'image/png', 'image/webp']
+        && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 850000
+        && data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 850000
+        && isAuthorizedEmailList(data.authorizedEmails)
+        && ('tumkur.realtors@gmail.com' in data.authorizedEmails);
+    }
+
     function isValidEnquiry(data) {
       return data.keys().hasAll([
           'id', 'name', 'phone', 'buyerType', 'propertyTitle',
@@ -173,8 +185,8 @@ service cloud.firestore {
           'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'name', 'phone', 'whatsapp', 'buyerType', 'propertyId',
-          'propertyTitle', 'source', 'status', 'assignedTo', 'notes',
+          'id', 'name', 'phone', 'whatsapp', 'email', 'buyerType', 'propertyId',
+          'propertyTitle', 'propertyCategory', 'source', 'status', 'assignedTo', 'notes',
           'preferredLocation', 'preferredDate', 'createdAt',
           'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
         ])
@@ -182,15 +194,55 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
         && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
         && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 140))
         && data.buyerType is string && data.buyerType.size() >= 2 && data.buyerType.size() <= 100
         && (!('propertyId' in data) || (data.propertyId is string && data.propertyId.size() <= 128))
         && data.propertyTitle is string && data.propertyTitle.size() >= 2 && data.propertyTitle.size() <= 240
+        && (!('propertyCategory' in data) || data.propertyCategory in ['agricultural', 'residential', 'industrial'])
         && data.source in ['WhatsApp', 'Web Form', 'Site Visit', 'Seller Desk']
         && data.status in ['new', 'callback', 'in_progress', 'scheduled', 'closed']
         && data.assignedTo is string && data.assignedTo.size() >= 2 && data.assignedTo.size() <= 80
         && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
         && (!('preferredLocation' in data) || (data.preferredLocation is string && data.preferredLocation.size() <= 200))
         && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 40))
+        && data.createdAt is string && data.createdAt.size() >= 2 && data.createdAt.size() <= 64
+        && isAuthorizedEmailList(data.authorizedEmails)
+        && ('tumkur.realtors@gmail.com' in data.authorizedEmails);
+    }
+
+    function isValidSellerSubmission(data) {
+      return data.keys().hasAll([
+          'id', 'referenceCode', 'ownerName', 'mobile', 'category', 'taluk',
+          'locationLabel', 'extent', 'expectedPrice', 'negotiable', 'status',
+          'createdAt', 'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'referenceCode', 'ownerName', 'mobile', 'whatsapp', 'email',
+          'category', 'taluk', 'village', 'locationLabel', 'extent', 'expectedPrice',
+          'negotiable', 'description', 'highlights', 'notes', 'photoUrls', 'status',
+          'publishedPropertyId', 'reviewedByEmail', 'createdAt',
+          'authorizedEmails', 'serverCreatedAt', 'serverUpdatedAt'
+        ])
+        && isValidId(data.id)
+        && data.referenceCode is string && data.referenceCode.size() >= 2 && data.referenceCode.size() <= 40
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 120
+        && data.mobile is string && data.mobile.size() >= 6 && data.mobile.size() <= 40
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 140))
+        && data.category in ['agricultural', 'residential', 'industrial']
+        && data.taluk is string && data.taluk.size() >= 2 && data.taluk.size() <= 80
+        && (!('village' in data) || (data.village is string && data.village.size() <= 120))
+        && data.locationLabel is string && data.locationLabel.size() >= 2 && data.locationLabel.size() <= 200
+        && data.extent is string && data.extent.size() >= 1 && data.extent.size() <= 100
+        && data.expectedPrice is string && data.expectedPrice.size() >= 1 && data.expectedPrice.size() <= 100
+        && data.negotiable is bool
+        && (!('description' in data) || (data.description is string && data.description.size() <= 4000))
+        && (!('highlights' in data) || isValidStringArray(data.highlights, 20))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && (!('photoUrls' in data) || isValidStringArray(data.photoUrls, 20))
+        && data.status in ['pending_review', 'approved', 'rejected']
+        && (!('publishedPropertyId' in data) || (data.publishedPropertyId is string && data.publishedPropertyId.size() <= 128))
+        && (!('reviewedByEmail' in data) || (data.reviewedByEmail is string && data.reviewedByEmail.size() <= 140))
         && data.createdAt is string && data.createdAt.size() >= 2 && data.createdAt.size() <= 64
         && isAuthorizedEmailList(data.authorizedEmails)
         && ('tumkur.realtors@gmail.com' in data.authorizedEmails);
@@ -393,7 +445,42 @@ service cloud.firestore {
       allow delete: if isValidId(mediaId) && isPropertyEditor();
     }
 
-    // Customer enquiries & seller intake (public create allowed with strict schema, admin-only reads/updates)
+    // Private seller-submitted media (admin-only read until approved)
+    match /seller_media/{mediaId} {
+      allow get: if isValidId(mediaId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(mediaId)
+        && isValidSellerMedia(incoming())
+        && incoming().mediaId == mediaId
+        && incoming().serverCreatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isPropertyEditor();
+    }
+
+    // Seller property submissions (public create forced to pending_review, admin-only review & approval)
+    match /seller_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());
+      allow create: if isValidId(submissionId)
+        && isValidSellerSubmission(incoming())
+        && incoming().id == submissionId
+        && incoming().status == 'pending_review'
+        && (!('publishedPropertyId' in incoming()) || incoming().publishedPropertyId == '')
+        && incoming().serverCreatedAt == request.time
+        && incoming().serverUpdatedAt == request.time;
+      allow update: if isValidId(submissionId)
+        && isAdmin()
+        && isValidSellerSubmission(incoming())
+        && incoming().id == existing().id
+        && incoming().serverCreatedAt == existing().serverCreatedAt
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'publishedPropertyId', 'reviewedByEmail', 'notes', 'authorizedEmails', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(submissionId) && isSuperAdmin();
+    }
+
+    // Customer enquiries & site visits (public create allowed with strict schema, admin-only reads/updates)
     match /enquiries/{enquiryId} {
       allow get: if isValidId(enquiryId) && isAdmin();
       allow list: if isVerifiedEmail() && isAuthorizedInResource(existing());

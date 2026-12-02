@@ -8,23 +8,31 @@ import {
   ArrowRight,
   CheckCircle2,
   Phone,
+  X,
+  Loader2,
 } from 'lucide-react';
+import { uploadSellerPropertyImage } from '../../utils/imageUpload.ts';
+import { ImageWithFallback } from '../ImageWithFallback.tsx';
 import type { SiteContent } from '../../types/index.ts';
 
 interface SellPropertyPageProps {
   siteContent: SiteContent;
   onSubmitSeller: (payload: {
+    submissionId?: string;
     ownerName: string;
     mobile: string;
     whatsapp: string;
+    email?: string;
     category: string;
     taluk: string;
     village: string;
     extent: string;
     expectedPrice: string;
     negotiable: boolean;
+    description?: string;
     highlights: string[];
     notes: string;
+    photoUrls?: string[];
   }) => Promise<{ referenceCode: string }>;
 }
 
@@ -38,27 +46,53 @@ const HIGHLIGHT_OPTIONS = [
 ];
 
 export function SellPropertyPage({ siteContent, onSubmitSeller }: SellPropertyPageProps) {
+  const [submissionId, setSubmissionId] = useState(
+    () => `SELL-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`
+  );
   const [ownerName, setOwnerName] = useState('');
   const [mobile, setMobile] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [email, setEmail] = useState('');
   const [category, setCategory] = useState('agri');
   const [taluk, setTaluk] = useState('');
   const [village, setVillage] = useState('');
   const [extent, setExtent] = useState('');
   const [expectedPrice, setExpectedPrice] = useState('');
   const [negotiable, setNegotiable] = useState(true);
+  const [description, setDescription] = useState('');
   const [highlights, setHighlights] = useState<string[]>([
     'RTC / Clear Pahani',
     'Single Owner / Clear Title',
   ]);
   const [notes, setNotes] = useState('');
-  const [fileNames, setFileNames] = useState<string[]>([]);
+  const [uploadedPhotos, setUploadedPhotos] = useState<{ url: string; filename: string }[]>([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
 
   const toggleHighlight = (h: string) => {
     setHighlights((prev) => (prev.includes(h) ? prev.filter((item) => item !== h) : [...prev, h]));
+  };
+
+  const handlePhotoFilesSelected = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploadError('');
+    setUploadingPhotos(true);
+    try {
+      const selected = Array.from(files).slice(0, Math.max(0, 10 - uploadedPhotos.length));
+      for (const file of selected) {
+        const res = await uploadSellerPropertyImage(file, submissionId);
+        setUploadedPhotos((prev) => [...prev, { url: res.url, filename: res.filename }]);
+      }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Unable to upload selected photograph.'
+      );
+    } finally {
+      setUploadingPhotos(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -71,27 +105,34 @@ export function SellPropertyPage({ siteContent, onSubmitSeller }: SellPropertyPa
     setSubmitting(true);
     try {
       const res = await onSubmitSeller({
+        submissionId,
         ownerName: ownerName.trim(),
         mobile: mobile.trim(),
         whatsapp: whatsapp.trim(),
+        email: email.trim() || undefined,
         category,
         taluk,
         village: village.trim(),
         extent: extent.trim(),
         expectedPrice: expectedPrice.trim(),
         negotiable,
+        description: description.trim() || undefined,
         highlights,
         notes: notes.trim(),
+        photoUrls: uploadedPhotos.map((p) => p.url),
       });
       setReferenceCode(res.referenceCode);
+      setSubmissionId(`SELL-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`);
       setOwnerName('');
       setMobile('');
       setWhatsapp('');
+      setEmail('');
       setVillage('');
       setExtent('');
       setExpectedPrice('');
+      setDescription('');
       setNotes('');
-      setFileNames([]);
+      setUploadedPhotos([]);
     } catch {
       setError('Could not submit property mandate. Please call our direct desk.');
     } finally {
@@ -235,16 +276,28 @@ export function SellPropertyPage({ siteContent, onSubmitSeller }: SellPropertyPa
                 <span className="text-xs font-bold uppercase tracking-wider text-[#AC2A5E]">
                   1. Owner Details
                 </span>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-[#45474B]">Full Legal Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Ramesh Kumar Patel"
-                    value={ownerName}
-                    onChange={(e) => setOwnerName(e.target.value)}
-                    className="h-11 px-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-semibold text-[#45474B]">Full Legal Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Ramesh Kumar Patel"
+                      value={ownerName}
+                      onChange={(e) => setOwnerName(e.target.value)}
+                      className="h-11 px-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-semibold text-[#45474B]">Email Address</label>
+                    <input
+                      type="email"
+                      placeholder="e.g. owner@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-11 px-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1">
@@ -424,41 +477,102 @@ export function SellPropertyPage({ siteContent, onSubmitSeller }: SellPropertyPa
                   </div>
                 </div>
 
-                {/* Upload photos or plan */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-semibold text-[#45474B]">Property Description</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Describe your property (crop/plantation details, road frontage, water source, zoning, or building specifications)..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="p-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
+                  />
+                </div>
+
+                {/* Upload Property Photographs */}
                 <label className="mt-1 p-4 rounded-xl bg-[#F5F3F0] hover:bg-[#EAE8E5] border border-dashed border-[#C6C6CB] flex flex-col items-center justify-center gap-1 cursor-pointer text-center transition-colors">
                   <input
                     type="file"
                     multiple
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                     className="hidden"
+                    disabled={uploadingPhotos}
                     onChange={(e) => {
-                      const files = Array.from(e.target.files || []).map((f) => f.name);
-                      setFileNames(files);
+                      handlePhotoFilesSelected(e.target.files);
+                      e.target.value = '';
                     }}
                   />
-                  <UploadCloud className="w-6 h-6 text-[#AC2A5E]" />
+                  {uploadingPhotos ? (
+                    <Loader2 className="w-6 h-6 text-[#AC2A5E] animate-spin" />
+                  ) : (
+                    <UploadCloud className="w-6 h-6 text-[#AC2A5E]" />
+                  )}
                   <span className="text-xs font-semibold text-[#1B1C1A]">
-                    {fileNames.length > 0
-                      ? `${fileNames.length} file(s) attached: ${fileNames.join(', ')}`
-                      : 'Click to attach photos or survey sketch (Optional)'}
+                    {uploadingPhotos
+                      ? 'Optimizing and uploading property photographs...'
+                      : uploadedPhotos.length > 0
+                        ? `${uploadedPhotos.length} photograph(s) uploaded — Click to add more`
+                        : 'Click to upload property photographs (Optional, up to 10)'}
                   </span>
-                  <span className="text-[11px] text-[#76777B]">Supports JPG, PNG, PDF (Max 15MB)</span>
+                  <span className="text-[11px] text-[#76777B]">Supports JPG, JPEG, PNG, WEBP (Max 20MB each)</span>
                 </label>
 
-                <textarea
-                  rows={3}
-                  placeholder="Additional confidential notes (tree count, borewell depth, road frontage, or preferred timeline)..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="p-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
-                />
+                {uploadError && (
+                  <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                    {uploadError}
+                  </div>
+                )}
+
+                {uploadedPhotos.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                    {uploadedPhotos.map((photo, idx) => (
+                      <div
+                        key={`${photo.url}-${idx}`}
+                        className="relative aspect-square rounded-lg overflow-hidden border border-[#D6D4CE] bg-[#F5F3F0]"
+                      >
+                        <ImageWithFallback
+                          src={photo.url}
+                          alt={photo.filename}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setUploadedPhotos((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label={`Remove ${photo.filename}`}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#0F1115]/80 text-white flex items-center justify-center"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-semibold text-[#45474B]">Additional Details</label>
+                  <textarea
+                    rows={2}
+                    placeholder="Additional confidential details (tree count, borewell depth, preferred callback time)..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="p-3.5 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || uploadingPhotos}
                 className="w-full h-12 rounded-lg bg-[#0F1115] hover:bg-[#23262F] text-white text-sm font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
-                <span>{submitting ? 'Submitting Mandate...' : 'Submit Property For Sale'}</span>
+                <span>
+                  {uploadingPhotos
+                    ? 'Uploading Photographs...'
+                    : submitting
+                      ? 'Submitting Mandate...'
+                      : 'Submit Property For Sale'}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 

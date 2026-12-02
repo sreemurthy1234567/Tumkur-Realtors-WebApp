@@ -15,11 +15,18 @@ import {
 import type { User } from 'firebase/auth';
 import { db } from './firebase.ts';
 import { handleFirestoreError, OperationType } from './firestoreErrors.ts';
-import { deleteCloudStorageObjectIfUnused, extractMediaId } from './mediaResolver.ts';
+import {
+  deleteCloudStorageObjectIfUnused,
+  extractMediaId,
+  promoteSellerPhotoToPropertyMedia,
+} from './mediaResolver.ts';
 import type {
   Property,
+  PropertyCategory,
   PropertyStatus,
   Enquiry,
+  SellerSubmission,
+  SellerSubmissionStatus,
   BuyerMandate,
   SiteContent,
   AdminUser,
@@ -74,6 +81,7 @@ function sanitizeImageUrl(val: unknown): string | null {
   if (!trimmed || trimmed.length > 1000) return null;
   if (
     trimmed.startsWith('media://') ||
+    trimmed.startsWith('seller_media://') ||
     trimmed.startsWith('/uploads/') ||
     trimmed.startsWith('/src/assets/')
   ) {
@@ -143,45 +151,23 @@ function stripFirestoreMeta<T>(docData: Record<string, unknown>): T {
   return rest as unknown as T;
 }
 
-export type FirebaseAuthResolution =
-  | { status: 'authorized'; session: AuthSession }
-  | { status: 'unverified'; email: string; uid: string; displayName: string }
-  | { status: 'unauthorized'; email: string; uid: string; displayName: string };
-
-export async function resolveFirebaseAuthState(user: User): Promise<FirebaseAuthResolution> {
-  if (!user.email) {
-    return {
-      status: 'unauthorized',
-      email: '',
-      uid: user.uid,
-      displayName: user.displayName || '',
-    };
+export async function resolveFirebaseAdminSession(user: User): Promise<AuthSession | null> {
+  if (!user.email || !user.emailVerified) {
+    return null;
   }
-
   const email = user.email.trim().toLowerCase();
-  const displayName = user.displayName || '';
-
-  if (!user.emailVerified) {
-    return {
-      status: 'unverified',
-      email,
-      uid: user.uid,
-      displayName,
-    };
-  }
-
   const token = await user.getIdToken();
 
   if (email === BOOTSTRAP_SUPER_ADMIN_EMAIL) {
     const adminRef = doc(db, 'admins', user.uid);
-    const resolvedName = displayName || 'Srinivas Murthy B H';
+    const displayName = user.displayName || 'Srinivas Murthy B H';
     try {
       await setDoc(
         adminRef,
         {
           uid: user.uid,
           email,
-          name: resolvedName,
+          name: displayName,
           role: 'SUPER ADMIN',
           serverUpdatedAt: serverTimestamp(),
         },
@@ -191,15 +177,12 @@ export async function resolveFirebaseAuthState(user: User): Promise<FirebaseAuth
       console.error('Could not sync super admin UID record:', err);
     }
     return {
-      status: 'authorized',
-      session: {
-        token,
-        uid: user.uid,
-        user: {
-          name: resolvedName,
-          email,
-          role: 'SUPER ADMIN',
-        },
+      token,
+      uid: user.uid,
+      user: {
+        name: displayName,
+        email,
+        role: 'SUPER ADMIN',
       },
     };
   }
@@ -207,42 +190,24 @@ export async function resolveFirebaseAuthState(user: User): Promise<FirebaseAuth
   try {
     const snap = await getDoc(doc(db, 'admins', user.uid));
     if (!snap.exists()) {
-      return {
-        status: 'unauthorized',
-        email,
-        uid: user.uid,
-        displayName,
-      };
+      return null;
     }
     const data = snap.data() as { name?: string; role?: string };
     if (data.role !== 'SUPER ADMIN' && data.role !== 'PROPERTY LEAD') {
-      return {
-        status: 'unauthorized',
-        email,
-        uid: user.uid,
-        displayName,
-      };
+      return null;
     }
     return {
-      status: 'authorized',
-      session: {
-        token,
-        uid: user.uid,
-        user: {
-          name: data.name || displayName || email,
-          email,
-          role: data.role,
-        },
+      token,
+      uid: user.uid,
+      user: {
+        name: data.name || user.displayName || email,
+        email,
+        role: data.role,
       },
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, `admins/${user.uid}`);
   }
-}
-
-export async function resolveFirebaseAdminSession(user: User): Promise<AuthSession | null> {
-  const resolved = await resolveFirebaseAuthState(user);
-  return resolved.status === 'authorized' ? resolved.session : null;
 }
 
 export async function writeAuditLog(params: {
@@ -503,6 +468,7 @@ export function subscribeAdminPortal(
     onDeletedProperties: (records: DeletedPropertyRecord[]) => void;
     onBackups: (records: SystemBackupRecord[]) => void;
     onAuditLogs: (records: AuditLogRecord[]) => void;
+    onSellerSubmissions?: (records: SellerSubmission[]) => void;
   }
 ): () => void {
   const email = session.user.email.toLowerCase();
@@ -668,6 +634,23 @@ export function subscribeAdminPortal(
     (error) => handleFirestoreError(error, OperationType.LIST, 'audit_logs')
   );
 
+  const unsubSellerSubmissions = handlers.onSellerSubmissions
+    ? onSnapshot(
+        query(collection(db, 'seller_submissions'), ...authFilter),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({
+              ...stripFirestoreMeta<SellerSubmission>(d.data() as Record<string, unknown>),
+              _ts: formatServerTime(d.data().serverCreatedAt),
+            }))
+            .sort((a, b) => b._ts.localeCompare(a._ts))
+            .map(({ _ts: _ignored, ...item }) => item as SellerSubmission);
+          handlers.onSellerSubmissions?.(list);
+        },
+        (error) => handleFirestoreError(error, OperationType.LIST, 'seller_submissions')
+      )
+    : () => {};
+
   return () => {
     unsubProps();
     unsubNotes();
@@ -678,6 +661,7 @@ export function subscribeAdminPortal(
     unsubDeleted();
     unsubBackups();
     unsubAudit();
+    unsubSellerSubmissions();
   };
 }
 
@@ -1058,22 +1042,27 @@ export async function restoreDeletedPropertyFromVault(
 export async function createPublicEnquiryInDb(payload: {
   name: string;
   phone: string;
+  email?: string;
   buyerType: string;
   propertyId?: string;
   propertyTitle: string;
+  propertyCategory?: PropertyCategory;
   source: 'WhatsApp' | 'Web Form' | 'Site Visit' | 'Seller Desk';
   notes: string;
   preferredLocation?: string;
   preferredDate?: string;
 }): Promise<Enquiry> {
   const id = `ENQ-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`;
+  const cleanEmail = payload.email?.trim().slice(0, 140) || undefined;
   const created: Enquiry = {
     id,
     name: payload.name.trim().slice(0, 120),
     phone: payload.phone.trim().slice(0, 40),
+    email: cleanEmail,
     buyerType: String(payload.buyerType || 'Direct Buyer').trim().slice(0, 100),
     propertyId: payload.propertyId ? String(payload.propertyId).slice(0, 128) : undefined,
     propertyTitle: String(payload.propertyTitle || 'General Tumakuru Advisory').trim().slice(0, 240),
+    propertyCategory: payload.propertyCategory,
     source: payload.source || 'Web Form',
     status: 'new',
     assignedTo: 'Shwetha',
@@ -1204,19 +1193,23 @@ export async function createPublicSearchRequestInDb(payload: {
 }
 
 export async function createSellerSubmissionInDb(payload: {
+  submissionId?: string;
   ownerName: string;
   mobile: string;
   whatsapp: string;
+  email?: string;
   category: string;
   taluk: string;
   village: string;
   extent: string;
   expectedPrice: string;
   negotiable: boolean;
+  description?: string;
   highlights: string[];
   notes: string;
-}): Promise<{ enquiry: Enquiry; referenceCode: string }> {
-  const mappedCategory =
+  photoUrls?: string[];
+}): Promise<{ submission: SellerSubmission; referenceCode: string }> {
+  const mappedCategory: PropertyCategory =
     payload.category === 'res' || payload.category === 'residential'
       ? 'residential'
       : payload.category === 'ind' || payload.category === 'industrial'
@@ -1230,19 +1223,43 @@ export async function createSellerSubmissionInDb(payload: {
         ? 'TR-RS'
         : 'TR-IN';
   const code = `${prefix}-${Math.floor(200 + Math.random() * 700)}`;
-  const enqId = `ENQ-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`;
+  const rawId = payload.submissionId?.trim();
+  const submissionId =
+    rawId && /^[a-zA-Z0-9_-]{4,128}$/.test(rawId)
+      ? rawId
+      : `SELL-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`;
 
-  const enquiry: Enquiry = {
-    id: enqId,
-    name: payload.ownerName.trim().slice(0, 120),
-    phone: `+91 ${payload.mobile.trim()}`.slice(0, 40),
+  const cleanTaluk = payload.taluk.trim().slice(0, 80);
+  const cleanVillage = payload.village?.trim().slice(0, 120) || undefined;
+  const locationLabel = cleanVillage
+    ? `${cleanVillage}, ${cleanTaluk} Taluk`
+    : `${cleanTaluk} Taluk, Tumakuru`;
+
+  const cleanPhotos = (payload.photoUrls || [])
+    .map((u) => sanitizeImageUrl(u))
+    .filter((u): u is string => Boolean(u))
+    .slice(0, 20);
+
+  const submission: SellerSubmission = {
+    id: submissionId,
+    referenceCode: code,
+    ownerName: payload.ownerName.trim().slice(0, 120),
+    mobile: `+91 ${payload.mobile.trim()}`.slice(0, 40),
     whatsapp: payload.whatsapp ? `+91 ${payload.whatsapp.trim()}`.slice(0, 40) : undefined,
-    buyerType: 'Property Seller Mandate',
-    propertyTitle: `${payload.extent || 'Parcel'} ${mappedCategory} in ${payload.taluk}${payload.village ? `, ${payload.village}` : ''} (${code})`.slice(0, 240),
-    source: 'Seller Desk',
-    status: 'new',
-    assignedTo: 'Shwetha',
-    notes: `Extent: ${payload.extent || 'Pending'} · Taluk: ${payload.taluk}${payload.village ? `, ${payload.village}` : ''} · Expected Price: ₹${payload.expectedPrice || 'On Request'}${payload.negotiable ? ' (Negotiable)' : ''}. Highlights: ${(payload.highlights || []).join(', ')}. ${payload.notes || ''}`.trim().slice(0, 2000),
+    email: payload.email?.trim().slice(0, 140) || undefined,
+    category: mappedCategory,
+    taluk: cleanTaluk,
+    village: cleanVillage,
+    locationLabel: locationLabel.slice(0, 200),
+    extent: (payload.extent.trim() || 'Pending Verification').slice(0, 100),
+    expectedPrice: (payload.expectedPrice.trim() || 'On Request').slice(0, 100),
+    negotiable: Boolean(payload.negotiable),
+    description: payload.description?.trim().slice(0, 4000) || undefined,
+    highlights: (payload.highlights || []).map((h) => String(h).slice(0, 100)).slice(0, 20),
+    notes: String(payload.notes || '').trim().slice(0, 2000),
+    photoUrls: cleanPhotos,
+    status: 'pending_review',
+    publishedPropertyId: '',
     createdAt: new Date().toLocaleDateString('en-IN', {
       day: '2-digit',
       month: 'short',
@@ -1252,19 +1269,116 @@ export async function createSellerSubmissionInDb(payload: {
 
   try {
     await setDoc(
-      doc(db, 'enquiries', enqId),
+      doc(db, 'seller_submissions', submissionId),
       cleanUndefined({
-        ...enquiry,
+        ...submission,
         authorizedEmails: [BOOTSTRAP_SUPER_ADMIN_EMAIL],
         serverCreatedAt: serverTimestamp(),
         serverUpdatedAt: serverTimestamp(),
       })
     );
   } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, `enquiries/${enqId}`);
+    handleFirestoreError(err, OperationType.CREATE, `seller_submissions/${submissionId}`);
   }
 
-  return { enquiry, referenceCode: code };
+  return { submission, referenceCode: code };
+}
+
+export async function updateSellerSubmissionStatusInDb(
+  id: string,
+  status: SellerSubmissionStatus,
+  session: AuthSession,
+  adminUsers: AdminUser[],
+  notes?: string
+): Promise<void> {
+  const authEmails = getAuthorizedEmailList(adminUsers, session.user.email);
+  try {
+    await updateDoc(
+      doc(db, 'seller_submissions', id),
+      cleanUndefined({
+        status,
+        reviewedByEmail: session.user.email,
+        ...(notes !== undefined ? { notes: notes.slice(0, 2000) } : {}),
+        authorizedEmails: authEmails,
+        serverUpdatedAt: serverTimestamp(),
+      })
+    );
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `seller_submissions/${id}`);
+  }
+}
+
+export async function approveSellerSubmissionAsDraftInDb(
+  submission: SellerSubmission,
+  session: AuthSession,
+  adminUsers: AdminUser[]
+): Promise<Property> {
+  const authEmails = getAuthorizedEmailList(adminUsers, session.user.email);
+  const fallbackAsset =
+    submission.category === 'residential'
+      ? '/src/assets/images/resi_gated_plots_1796011080605.jpg'
+      : submission.category === 'industrial'
+        ? '/src/assets/images/ind_kiadb_logistics_1796011081743.jpg'
+        : '/src/assets/images/agri_coconut_areca_1796011079338.jpg';
+
+  const propId = `prop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const promotedPhotos: string[] = [];
+  for (const rawUrl of submission.photoUrls || []) {
+    const promoted = await promoteSellerPhotoToPropertyMedia(rawUrl, authEmails, propId);
+    if (promoted) promotedPhotos.push(promoted);
+  }
+  const images = promotedPhotos.length > 0 ? promotedPhotos : [fallbackAsset];
+
+  const created = await createPropertyInDb(
+    {
+      code: submission.referenceCode,
+      title: `${submission.extent} ${submission.category === 'agricultural' ? 'Agricultural Parcel' : submission.category === 'residential' ? 'Residential Property' : 'Industrial Land'} in ${submission.taluk}`,
+      category: submission.category,
+      subCategory:
+        submission.category === 'agricultural'
+          ? 'Farm & Plantation'
+          : submission.category === 'residential'
+            ? 'Residential Plot'
+            : 'Industrial Parcel',
+      taluk: submission.taluk,
+      corridor: submission.taluk.toLowerCase(),
+      locationLabel: submission.locationLabel,
+      extentLabel: submission.extent,
+      priceLabel: submission.expectedPrice.startsWith('₹')
+        ? submission.expectedPrice
+        : `₹${submission.expectedPrice}`,
+      priceUnit: submission.negotiable ? 'Negotiable' : 'Fixed Price',
+      negotiable: submission.negotiable,
+      status: 'draft',
+      featured: false,
+      legalBadge: 'Pending Legal Audit',
+      legalChecks: submission.highlights.length > 0 ? submission.highlights : ['RTC Verification Pending'],
+      description:
+        submission.description ||
+        submission.notes ||
+        `Owner submission ${submission.referenceCode} from ${submission.ownerName} (${submission.mobile}).`,
+      imageUrl: images[0],
+      images,
+      highlights: submission.highlights,
+      saleRemarks: `Seller: ${submission.ownerName} · Mobile: ${submission.mobile}${submission.email ? ` · Email: ${submission.email}` : ''}. ${submission.notes}`.trim(),
+    },
+    session,
+    adminUsers
+  );
+
+  try {
+    await updateDoc(doc(db, 'seller_submissions', submission.id), {
+      status: 'approved',
+      publishedPropertyId: created.id,
+      reviewedByEmail: session.user.email,
+      authorizedEmails: authEmails,
+      serverUpdatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `seller_submissions/${submission.id}`);
+  }
+
+  return created;
 }
 
 export async function updateEnquiryInDb(
@@ -1484,90 +1598,4 @@ export async function ensureDailyAutomaticBackup(session: AuthSession): Promise<
   } catch (err) {
     console.error('Automatic daily backup skipped:', err);
   }
-}
-
-export async function grantAdminAccessByUidInDb(
-  payload: {
-    uid: string;
-    email: string;
-    name: string;
-    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
-  },
-  session: AuthSession,
-  adminUsers: AdminUser[]
-): Promise<AdminUser> {
-  if (session.user.role !== 'SUPER ADMIN') {
-    throw new Error('Only Super Administrators can grant workspace roles.');
-  }
-
-  const cleanUid = payload.uid.trim();
-  const cleanEmail = payload.email.trim().toLowerCase().slice(0, 140);
-  const cleanName = payload.name.trim().slice(0, 120);
-
-  if (!/^[a-zA-Z0-9_-]{4,128}$/.test(cleanUid)) {
-    throw new Error('Invalid Firebase User UID format.');
-  }
-  if (!cleanEmail || !cleanEmail.includes('@') || cleanEmail.length < 5) {
-    throw new Error('Valid email address is required.');
-  }
-  if (cleanName.length < 2) {
-    throw new Error('Full name must be at least 2 characters.');
-  }
-
-  const userRecordId = `usr_${cleanUid.slice(0, 24)}`;
-  const authEmails = Array.from(
-    new Set([cleanEmail, ...getAuthorizedEmailList(adminUsers, session.user.email)])
-  ).slice(0, 10);
-
-  const directoryEntry: AdminUser = {
-    id: userRecordId,
-    name: cleanName,
-    email: cleanEmail,
-    role: payload.role,
-    status: 'Active',
-    lastActive: 'Granted Just Now',
-  };
-
-  try {
-    await setDoc(doc(db, 'admins', cleanUid), {
-      uid: cleanUid,
-      email: cleanEmail,
-      name: cleanName,
-      role: payload.role,
-      serverUpdatedAt: serverTimestamp(),
-    });
-
-    const userRef = doc(db, 'admin_users', userRecordId);
-    const existingSnap = await getDoc(userRef);
-    if (existingSnap.exists()) {
-      await updateDoc(userRef, {
-        name: cleanName,
-        role: payload.role,
-        status: 'Active',
-        lastActive: directoryEntry.lastActive,
-        authorizedEmails: authEmails,
-        serverUpdatedAt: serverTimestamp(),
-      });
-    } else {
-      await setDoc(userRef, {
-        ...directoryEntry,
-        authorizedEmails: authEmails,
-        serverCreatedAt: serverTimestamp(),
-        serverUpdatedAt: serverTimestamp(),
-      });
-    }
-  } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, `admins/${cleanUid}`);
-  }
-
-  await writeAuditLog({
-    actorEmail: session.user.email,
-    actorRole: session.user.role,
-    action: 'ADMIN_ROLE_GRANTED',
-    targetType: 'admin_user',
-    targetId: cleanUid,
-    summary: `Granted ${payload.role} access to ${cleanEmail} (UID: ${cleanUid}).`,
-  });
-
-  return directoryEntry;
 }

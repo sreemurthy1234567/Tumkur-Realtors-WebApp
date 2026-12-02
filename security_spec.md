@@ -1,14 +1,14 @@
 # Security Specification — Tumkur Realtors Firestore Rules
 
 ## 1. Data Invariants
-1. **Strict Identity & Email Verification**: All administrative operations (`properties` writes, `property_notes` reads/writes, `enquiries` reads/updates, `mandates` reads/updates, `site_content` writes, `admin_users` reads/writes, `deleted_properties`, `system_backups`, `audit_logs`) require `request.auth != null && request.auth.token.email_verified == true`.
+1. **Strict Identity & Email Verification**: All administrative operations (`properties` writes, `property_notes` reads/writes, `enquiries` reads/updates, `seller_submissions` reads/updates, `seller_media` reads, `mandates` reads/updates, `site_content` writes, `admin_users` reads/writes, `deleted_properties`, `system_backups`, `audit_logs`) require `request.auth != null && request.auth.token.email_verified == true`.
 2. **Role-Based Access Control (RBAC)**:
-   - Only Super Admins (`tumkur.realtors@gmail.com` or an explicitly registered `'SUPER ADMIN'` in `/admins/{uid}`) may revert a `'sold'` property back to `'published'`, reassign `propertyLead`, delete properties, restore/purge deleted properties, or manage `/admin_users` and `/admins`.
-   - Property Leads (`'PROPERTY LEAD'` in `/admins/{uid}`) may create/update property drafts/listings, mark listings `'sold'`/`'unavailable'`/`'draft'`, upload/manage photos in `/property_media`, and update `/enquiries`.
-   - Unauthenticated visitors may ONLY read `'published'` and `'sold'` properties, read `/site_content`, read `/property_media`, and create new `/enquiries` (`status == 'new'`) or `/mandates` (`status == 'Active'`) with strict schema checks.
+   - Only Super Admins (`tumkur.realtors@gmail.com` or an explicitly registered `'SUPER ADMIN'` in `/admins/{uid}`) may revert a `'sold'` property back to `'published'`, reassign `propertyLead`, delete properties/submissions, restore/purge deleted properties, or manage `/admin_users` and `/admins`.
+   - Property Leads (`'PROPERTY LEAD'` in `/admins/{uid}`) may create/update property drafts/listings, mark listings `'sold'`/`'unavailable'`/`'draft'`, upload/manage photos in `/property_media`, review `/seller_submissions`, and update `/enquiries`.
+   - Unauthenticated visitors may ONLY read `'published'` and `'sold'` properties, read `/site_content`, read `/property_media`, and create new `/enquiries` (`status == 'new'`), `/seller_submissions` (`status == 'pending_review'`), `/seller_media` (images <= 850 KB), or `/mandates` (`status == 'Active'`) with strict schema checks.
 3. **Internal Data & PII Isolation**:
    - Internal `saleRemarks` are isolated in `/property_notes/{propertyId}` (never publicly readable).
-   - Customer phone numbers and notes in `/enquiries` and `/mandates` are readable ONLY by verified admins.
+   - Customer phone numbers, emails, notes, and seller submission photographs in `/enquiries`, `/mandates`, `/seller_submissions`, and `/seller_media` are readable ONLY by verified admins.
 4. **Immutable Audit & Temporal Integrity**:
    - Server timestamps (`serverCreatedAt == request.time`, `serverUpdatedAt == request.time`) are enforced on create/update, and `serverCreatedAt` is immutable after creation.
    - `/audit_logs` are append-only (`update` and `delete` denied even for admins).

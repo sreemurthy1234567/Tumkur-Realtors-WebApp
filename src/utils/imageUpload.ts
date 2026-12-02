@@ -1,4 +1,7 @@
-import { persistPropertyPhotoToCloud } from '../lib/mediaResolver.ts';
+import {
+  persistPropertyPhotoToCloud,
+  persistSellerPhotoToCloud,
+} from '../lib/mediaResolver.ts';
 
 export interface UploadedImageResult {
   url: string;
@@ -6,8 +9,6 @@ export interface UploadedImageResult {
   mimeType: string;
   originalBytes: number;
   optimizedBytes: number;
-  storageBackend: 'firebase-storage' | 'firestore-fallback';
-  storageErrorCode?: string;
 }
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -195,26 +196,53 @@ export async function uploadPropertyImage(
   const optimized = await optimizeImageFile(file);
   onProgress?.(48);
 
-  const persisted = await persistPropertyPhotoToCloud({
+  const cloudUrl = await persistPropertyPhotoToCloud({
     blob: optimized.blob,
     dataBase64: optimized.dataBase64,
     mimeType: optimized.mimeType,
     optimizedBytes: optimized.optimizedBytes,
     authorizedEmails: ['tumkur.realtors@gmail.com'],
     propertyId,
-    onUploadProgress: (storagePct) => {
-      onProgress?.(Math.min(98, 48 + Math.round(storagePct * 0.5)));
-    },
   });
 
   onProgress?.(100);
   return {
-    url: persisted.url,
+    url: cloudUrl,
     filename: optimized.filename,
     mimeType: optimized.mimeType,
     originalBytes: optimized.originalBytes,
     optimizedBytes: optimized.optimizedBytes,
-    storageBackend: persisted.storageBackend,
-    storageErrorCode: persisted.storageErrorCode,
+  };
+}
+
+export async function uploadSellerPropertyImage(
+  file: File,
+  submissionId: string,
+  onProgress?: (percent: number) => void
+): Promise<UploadedImageResult> {
+  const validationError = validateImageFile(file);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+
+  onProgress?.(12);
+  const optimized = await optimizeImageFile(file);
+  onProgress?.(52);
+
+  const cloudUrl = await persistSellerPhotoToCloud({
+    submissionId,
+    blob: optimized.blob,
+    dataBase64: optimized.dataBase64,
+    mimeType: optimized.mimeType,
+    optimizedBytes: optimized.optimizedBytes,
+  });
+
+  onProgress?.(100);
+  return {
+    url: cloudUrl,
+    filename: optimized.filename,
+    mimeType: optimized.mimeType,
+    originalBytes: optimized.originalBytes,
+    optimizedBytes: optimized.optimizedBytes,
   };
 }

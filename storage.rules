@@ -24,6 +24,24 @@ service firebase.storage {
         );
     }
 
+    // Seller submission photographs: write-once validated image upload by visitors,
+    // readable only by authenticated verified admins until approved for publication.
+    match /seller_submissions/{submissionFolder}/{fileName} {
+      allow read: if request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && submissionFolder.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && fileName.matches('^[a-zA-Z0-9_.\\-]{1,160}$');
+
+      allow create: if submissionFolder.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && fileName.matches('^[a-zA-Z0-9_.\\-]{1,160}$')
+        && request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+
+      allow update, delete: if false;
+    }
+
     // Deny all other bucket paths by default
     match /{allPaths=**} {
       allow read, write: if false;

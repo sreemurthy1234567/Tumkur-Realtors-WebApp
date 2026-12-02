@@ -100,9 +100,11 @@
         "name": { "type": "string", "minLength": 2, "maxLength": 120 },
         "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
         "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 140 },
         "buyerType": { "type": "string", "maxLength": 100 },
         "propertyId": { "type": "string", "maxLength": 128 },
         "propertyTitle": { "type": "string", "maxLength": 240 },
+        "propertyCategory": { "type": "string", "enum": ["agricultural", "residential", "industrial"] },
         "source": { "type": "string", "enum": ["WhatsApp", "Web Form", "Site Visit", "Seller Desk"] },
         "status": { "type": "string", "enum": ["new", "callback", "in_progress", "scheduled", "closed"] },
         "assignedTo": { "type": "string", "maxLength": 80 },
@@ -280,6 +282,69 @@
         "serverCreatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "authorizedEmails", "serverCreatedAt"]
+    },
+    "SellerSubmission": {
+      "title": "SellerSubmission",
+      "description": "Confidential property sale mandate submitted by landowners for admin verification before listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceCode": { "type": "string", "maxLength": 40 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["agricultural", "residential", "industrial"] },
+        "taluk": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "village": { "type": "string", "maxLength": 120 },
+        "locationLabel": { "type": "string", "maxLength": 200 },
+        "extent": { "type": "string", "maxLength": 100 },
+        "expectedPrice": { "type": "string", "maxLength": 100 },
+        "negotiable": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 4000 },
+        "highlights": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "photoUrls": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "rejected"] },
+        "publishedPropertyId": { "type": "string", "maxLength": 128 },
+        "reviewedByEmail": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "referenceCode",
+        "ownerName",
+        "mobile",
+        "category",
+        "taluk",
+        "locationLabel",
+        "extent",
+        "expectedPrice",
+        "negotiable",
+        "status",
+        "createdAt",
+        "authorizedEmails",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "SellerMedia": {
+      "title": "SellerMedia",
+      "description": "Private seller-submitted property photographs restricted to authorized administrators until listing approval.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "maxLength": 850000 },
+        "sizeBytes": { "type": "integer" },
+        "authorizedEmails": { "type": "array" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "submissionId", "mimeType", "dataUrl", "sizeBytes", "authorizedEmails", "serverCreatedAt"]
     }
   },
   "firestore": {
@@ -326,6 +391,14 @@
     "/audit_logs/{logId}": {
       "schema": { "$ref": "#/entities/AuditLog" },
       "description": "Immutable operational audit log."
+    },
+    "/seller_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/SellerSubmission" },
+      "description": "Seller property submissions awaiting admin verification before publication."
+    },
+    "/seller_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/SellerMedia" },
+      "description": "Private seller submission photographs accessible only to administrators."
     }
   }
 }

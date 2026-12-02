@@ -19,6 +19,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  FileCheck2,
 } from 'lucide-react';
 import { BrandMark } from '../BrandMark.tsx';
 import { AdminDashboard } from './AdminDashboard.tsx';
@@ -31,12 +32,15 @@ import {
   CmsEditorView,
   MediaLibraryView,
   AdminUsersView,
+  SellerSubmissionsView,
 } from './AdminCrmViews.tsx';
 import type {
   AdminTab,
   AuthSession,
   Property,
   Enquiry,
+  SellerSubmission,
+  SellerSubmissionStatus,
   BuyerMandate,
   SiteContent,
   AdminUser,
@@ -53,6 +57,7 @@ interface AdminWorkspaceProps {
   mandates: BuyerMandate[];
   siteContent: SiteContent;
   adminUsers: AdminUser[];
+  sellerSubmissions?: SellerSubmission[];
   deletedProperties?: DeletedPropertyRecord[];
   backups?: SystemBackupRecord[];
   auditLogs?: AuditLogRecord[];
@@ -63,16 +68,12 @@ interface AdminWorkspaceProps {
   onUpdateProperty: (id: string, patch: Partial<Property>) => Promise<void>;
   onDeleteProperty: (id: string) => Promise<void>;
   onUpdateEnquiry: (id: string, patch: Partial<Enquiry>) => Promise<void>;
+  onUpdateSellerSubmissionStatus?: (id: string, status: SellerSubmissionStatus) => Promise<void>;
+  onApproveSellerSubmission?: (submission: SellerSubmission) => Promise<void>;
   onAddMandate: (payload: Omit<BuyerMandate, 'id'>) => Promise<void>;
   onSaveCms: (patch: Partial<SiteContent>) => Promise<void>;
   onCreateBackup?: () => Promise<void>;
   onRestoreDeletedProperty?: (record: DeletedPropertyRecord) => Promise<void>;
-  onGrantAdminAccess?: (payload: {
-    uid: string;
-    email: string;
-    name: string;
-    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
-  }) => Promise<void>;
   onNotify: (msg: string) => void;
 }
 
@@ -83,6 +84,7 @@ export function AdminWorkspace({
   mandates,
   siteContent,
   adminUsers,
+  sellerSubmissions = [],
   deletedProperties = [],
   backups = [],
   auditLogs = [],
@@ -93,11 +95,12 @@ export function AdminWorkspace({
   onUpdateProperty,
   onDeleteProperty,
   onUpdateEnquiry,
+  onUpdateSellerSubmissionStatus,
+  onApproveSellerSubmission,
   onAddMandate,
   onSaveCms,
   onCreateBackup,
   onRestoreDeletedProperty,
-  onGrantAdminAccess,
   onNotify,
 }: AdminWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -107,6 +110,9 @@ export function AdminWorkspace({
 
   const newLeadsCount = enquiries.filter(
     (e) => e.status === 'new' || e.status === 'callback'
+  ).length;
+  const pendingSellersCount = sellerSubmissions.filter(
+    (s) => s.status === 'pending_review'
   ).length;
 
   const handleExportCsv = () => {
@@ -218,6 +224,12 @@ export function AdminWorkspace({
           label: 'Customer Enquiries',
           icon: Mail,
           badge: newLeadsCount > 0 ? newLeadsCount : undefined,
+        },
+        {
+          id: 'seller-submissions',
+          label: 'Seller Submissions',
+          icon: FileCheck2,
+          badge: pendingSellersCount > 0 ? pendingSellersCount : undefined,
         },
         { id: 'mandates', label: 'Buyer Requirements', icon: Compass },
       ],
@@ -514,6 +526,23 @@ export function AdminWorkspace({
             <EnquiriesCrmView enquiries={enquiries} onUpdateEnquiry={onUpdateEnquiry} />
           )}
 
+          {activeTab === 'seller-submissions' && (
+            <SellerSubmissionsView
+              submissions={sellerSubmissions}
+              onUpdateStatus={async (id, status) => {
+                if (onUpdateSellerSubmissionStatus) {
+                  await onUpdateSellerSubmissionStatus(id, status);
+                }
+              }}
+              onApproveAsDraft={async (sub) => {
+                if (onApproveSellerSubmission) {
+                  await onApproveSellerSubmission(sub);
+                  setActiveTab('manage-properties');
+                }
+              }}
+            />
+          )}
+
           {activeTab === 'mandates' && (
             <BuyerMandatesView
               mandates={mandates}
@@ -543,13 +572,7 @@ export function AdminWorkspace({
 
           {activeTab === 'media' && <MediaLibraryView properties={properties} />}
 
-          {activeTab === 'users' && (
-            <AdminUsersView
-              adminUsers={adminUsers}
-              userRole={session.user.role}
-              onGrantAdminAccess={onGrantAdminAccess}
-            />
-          )}
+          {activeTab === 'users' && <AdminUsersView adminUsers={adminUsers} />}
         </main>
       </div>
     </div>

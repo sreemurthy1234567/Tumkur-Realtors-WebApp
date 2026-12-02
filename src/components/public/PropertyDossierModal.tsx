@@ -17,7 +17,7 @@ import {
 import { ImageWithFallback } from '../ImageWithFallback.tsx';
 import { ResponsiveYouTubePlayer } from '../ResponsiveYouTubePlayer.tsx';
 import { parseYouTubeUrl } from '../../utils/youtube.ts';
-import type { Property, SiteContent } from '../../types/index.ts';
+import type { Property, PropertyCategory, SiteContent } from '../../types/index.ts';
 
 interface PropertyDossierModalProps {
   property: Property | null;
@@ -33,9 +33,11 @@ interface PropertyDossierModalProps {
   onSubmitEnquiry: (payload: {
     name: string;
     phone: string;
+    email?: string;
     buyerType: string;
     propertyId: string;
     propertyTitle: string;
+    propertyCategory?: PropertyCategory;
     source: 'Web Form' | 'Site Visit';
     notes: string;
     preferredLocation?: string;
@@ -58,6 +60,7 @@ export function PropertyDossierModal({
 }: PropertyDossierModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [preferredDate, setPreferredDate] = useState('2026-12-05');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -136,9 +139,11 @@ export function PropertyDossierModal({
       await onSubmitEnquiry({
         name: name.trim(),
         phone: phone.trim(),
+        email: email.trim() || undefined,
         buyerType: mode === 'visit' ? 'Site Inspection Request' : 'Dossier Inquiry',
         propertyId: property.id,
         propertyTitle: `${property.title} (${property.code})`,
+        propertyCategory: property.category,
         source: mode === 'visit' ? 'Site Visit' : 'Web Form',
         preferredLocation: preferredCustomLocation.trim() || undefined,
         notes:
@@ -505,7 +510,7 @@ export function PropertyDossierModal({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input
                   type="text"
                   required
@@ -520,6 +525,13 @@ export function PropertyDossierModal({
                   placeholder="Mobile Number (+91) *"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
+                />
+                <input
+                  type="email"
+                  placeholder="Email Address (optional)"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A] focus:outline-none focus:border-[#0F1115]"
                 />
               </div>

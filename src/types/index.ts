@@ -16,6 +16,7 @@ export type AdminTab =
   | 'add-property'
   | 'categories'
   | 'enquiries'
+  | 'seller-submissions'
   | 'mandates'
   | 'cms-content'
   | 'media'
@@ -74,15 +75,43 @@ export interface Enquiry {
   name: string;
   phone: string;
   whatsapp?: string;
+  email?: string;
   buyerType: string;
   propertyId?: string;
   propertyTitle: string;
+  propertyCategory?: PropertyCategory;
   source: 'WhatsApp' | 'Web Form' | 'Site Visit' | 'Seller Desk';
   status: EnquiryStatus;
   assignedTo: string;
   notes: string;
   preferredLocation?: string;
   preferredDate?: string;
+  createdAt: string;
+}
+
+export type SellerSubmissionStatus = 'pending_review' | 'approved' | 'rejected';
+
+export interface SellerSubmission {
+  id: string;
+  referenceCode: string;
+  ownerName: string;
+  mobile: string;
+  whatsapp?: string;
+  email?: string;
+  category: PropertyCategory;
+  taluk: string;
+  village?: string;
+  locationLabel: string;
+  extent: string;
+  expectedPrice: string;
+  negotiable: boolean;
+  description?: string;
+  highlights: string[];
+  notes: string;
+  photoUrls?: string[];
+  status: SellerSubmissionStatus;
+  publishedPropertyId?: string;
+  reviewedByEmail?: string;
   createdAt: string;
 }
 

@@ -18,6 +18,9 @@ import {
   RotateCcw,
   Download,
   History,
+  FileCheck2,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { IMAGE_ASSETS } from '../../data/seedData.ts';
 import { ImageWithFallback } from '../ImageWithFallback.tsx';
@@ -25,6 +28,8 @@ import type {
   Property,
   Enquiry,
   EnquiryStatus,
+  SellerSubmission,
+  SellerSubmissionStatus,
   BuyerMandate,
   SiteContent,
   AdminUser,
@@ -47,7 +52,7 @@ export function EnquiriesCrmView({ enquiries, onUpdateEnquiry }: EnquiriesViewPr
   const filtered = enquiries.filter((e) => {
     if (statusFilter !== 'all' && e.status !== statusFilter) return false;
     if (query.trim()) {
-      const hay = `${e.id} ${e.name} ${e.phone} ${e.propertyTitle} ${e.buyerType} ${e.preferredLocation ?? ''}`.toLowerCase();
+      const hay = `${e.id} ${e.name} ${e.phone} ${e.email ?? ''} ${e.propertyTitle} ${e.propertyCategory ?? ''} ${e.buyerType} ${e.preferredLocation ?? ''}`.toLowerCase();
       if (!hay.includes(query.trim().toLowerCase())) return false;
     }
     return true;
@@ -120,8 +125,15 @@ export function EnquiriesCrmView({ enquiries, onUpdateEnquiry }: EnquiriesViewPr
                 <span aria-hidden="true">·</span>
                 <span className="text-[#76777B]">{enq.createdAt}</span>
               </div>
-              <div className="text-xs text-[#45474B] tabular-nums">
-                <strong className="text-[#1B1C1A]">{enq.phone}</strong> · {enq.buyerType}
+              <div className="text-xs text-[#45474B] tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <strong className="text-[#1B1C1A]">{enq.phone}</strong>
+                {enq.email && <span>· {enq.email}</span>}
+                <span>· {enq.buyerType}</span>
+                {enq.propertyCategory && (
+                  <span className="capitalize font-semibold text-[#AC2A5E]">
+                    · {enq.propertyCategory}
+                  </span>
+                )}
                 {enq.preferredDate && ` · Requested Visit: ${enq.preferredDate}`}
               </div>
               <div className="text-sm font-medium text-[#1B1C1A] mt-0.5">{enq.propertyTitle}</div>
@@ -1196,7 +1208,7 @@ export function CmsEditorView({
 
 /* 5. Media Library View */
 export function MediaLibraryView({ properties }: { properties: Property[] }) {
-  const curatedAssets = [
+  const assets = [
     { title: 'Tumakuru District Aerial Master', url: IMAGE_ASSETS.heroAerial, tag: 'Hero Banner' },
     { title: 'Coconut & Areca Commercial Estate', url: IMAGE_ASSETS.agriCoconut, tag: 'Agricultural' },
     { title: 'Farmhouse & Mango Orchard Retreat', url: IMAGE_ASSETS.agriFarmhouse, tag: 'Agricultural' },
@@ -1205,157 +1217,50 @@ export function MediaLibraryView({ properties }: { properties: Property[] }) {
     { title: 'KIADB Vasanthanarasapura Logistics Shed', url: IMAGE_ASSETS.indKiadb, tag: 'Industrial' },
   ];
 
-  const curatedUrls = new Set<string>(curatedAssets.map((a) => a.url));
-  const uploadedAssetMap = new Map<
-    string,
-    { url: string; propertyCode: string; propertyTitle: string; sourceLabel: string }
-  >();
-
-  for (const prop of properties) {
-    const urls = prop.images && prop.images.length > 0 ? prop.images : [prop.imageUrl];
-    for (const rawUrl of urls) {
-      if (!rawUrl || curatedUrls.has(rawUrl) || uploadedAssetMap.has(rawUrl)) continue;
-      const sourceLabel = rawUrl.includes('firebasestorage.googleapis.com')
-        ? 'Firebase Storage'
-        : rawUrl.startsWith('media://')
-          ? 'Cloud Firestore Media'
-          : 'Uploaded Asset';
-      uploadedAssetMap.set(rawUrl, {
-        url: rawUrl,
-        propertyCode: prop.code,
-        propertyTitle: prop.title,
-        sourceLabel,
-      });
-    }
-  }
-  const uploadedAssets = Array.from(uploadedAssetMap.values());
-
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div>
         <span className="text-xs font-bold uppercase tracking-widest text-[#AC2A5E]">
           Verified Visual Assets · 16:9 Format
         </span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B1C1A] mt-0.5">
-          Property Photographs &amp; Media Library
+          Curated Photography & Media Library
         </h1>
       </div>
 
-      {uploadedAssets.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-[#1B1C1A]">
-              Uploaded Property Photographs ({uploadedAssets.length})
-            </h2>
-            <span className="text-xs text-[#45474B]">Synced to Property Records &amp; Cloud Storage</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {uploadedAssets.map((asset) => (
-              <div
-                key={asset.url}
-                className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl overflow-hidden flex flex-col"
-              >
-                <div className="aspect-video bg-[#EFEEEB] relative">
-                  <ImageWithFallback
-                    src={asset.url}
-                    alt={asset.propertyTitle}
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0F1115]/80 text-white text-[10px] font-bold">
-                    {asset.sourceLabel}
-                  </span>
-                </div>
-                <div className="p-4 flex flex-col gap-0.5">
-                  <div className="text-xs font-mono font-bold text-[#AC2A5E]">{asset.propertyCode}</div>
-                  <div className="text-sm font-semibold text-[#1B1C1A] truncate">{asset.propertyTitle}</div>
-                </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {assets.map((asset) => {
+          const usedCount = properties.filter((p) => p.imageUrl === asset.url).length;
+          return (
+            <div
+              key={asset.url}
+              className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl overflow-hidden flex flex-col"
+            >
+              <div className="aspect-video bg-[#EFEEEB]">
+                <ImageWithFallback
+                  src={asset.url}
+                  alt={asset.title}
+                  className="w-full h-full object-cover"
+                />
               </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-bold text-[#1B1C1A]">
-          Curated Tumakuru Stock Photography
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {curatedAssets.map((asset) => {
-            const usedCount = properties.filter(
-              (p) => p.imageUrl === asset.url || p.images?.includes(asset.url)
-            ).length;
-            return (
-              <div
-                key={asset.url}
-                className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl overflow-hidden flex flex-col"
-              >
-                <div className="aspect-video bg-[#EFEEEB]">
-                  <ImageWithFallback
-                    src={asset.url}
-                    alt={asset.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="p-4 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#1B1C1A] truncate">{asset.title}</div>
-                    <div className="text-xs text-[#45474B] tabular-nums">
-                      {asset.tag} · Used in {usedCount} listings
-                    </div>
+              <div className="p-4 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-[#1B1C1A] truncate">{asset.title}</div>
+                  <div className="text-xs text-[#45474B] tabular-nums">
+                    {asset.tag} · Used in {usedCount} listings
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 /* 6. Admin Users & Roles View */
-export function AdminUsersView({
-  adminUsers,
-  userRole = 'PROPERTY LEAD',
-  onGrantAdminAccess,
-}: {
-  adminUsers: AdminUser[];
-  userRole?: 'SUPER ADMIN' | 'PROPERTY LEAD';
-  onGrantAdminAccess?: (payload: {
-    uid: string;
-    email: string;
-    name: string;
-    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
-  }) => Promise<void>;
-}) {
-  const [uid, setUid] = useState('');
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [role, setRole] = useState<'SUPER ADMIN' | 'PROPERTY LEAD'>('PROPERTY LEAD');
-  const [submitting, setSubmitting] = useState(false);
-  const [grantError, setGrantError] = useState('');
-  const [grantSuccess, setGrantSuccess] = useState('');
-
-  const handleGrantSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!onGrantAdminAccess) return;
-    setGrantError('');
-    setGrantSuccess('');
-    setSubmitting(true);
-    try {
-      await onGrantAdminAccess({ uid, email, name, role });
-      setGrantSuccess(`Activated ${role} access for ${email.trim().toLowerCase()}.`);
-      setUid('');
-      setEmail('');
-      setName('');
-      setRole('PROPERTY LEAD');
-    } catch (err) {
-      setGrantError(err instanceof Error ? err.message : 'Unable to grant admin role.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+export function AdminUsersView({ adminUsers }: { adminUsers: AdminUser[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -1363,7 +1268,7 @@ export function AdminUsersView({
           Access Control · Security Governance
         </span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B1C1A] mt-0.5">
-          Admin Users &amp; Advisory Roles
+          Admin Users & Advisory Roles
         </h1>
       </div>
 
@@ -1403,102 +1308,279 @@ export function AdminUsersView({
           </table>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {userRole === 'SUPER ADMIN' && onGrantAdminAccess && (
-        <section className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl p-6 flex flex-col gap-4 max-w-3xl">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#AC2A5E]">
-              Super Admin Provisioning · Email/Password Onboarding
-            </span>
-            <h2 className="font-display text-lg font-bold text-[#1B1C1A] mt-0.5">
-              Activate Team Member Account (By Firebase UID)
-            </h2>
-            <p className="text-xs text-[#45474B] mt-0.5">
-              When a colleague creates an account on the login page and verifies their email, enter their Firebase User UID and email below to activate CMS access.
-            </p>
-          </div>
+/* 7. Seller Property Submissions Review Desk */
+interface SellerSubmissionsViewProps {
+  submissions: SellerSubmission[];
+  onUpdateStatus: (id: string, status: SellerSubmissionStatus) => Promise<void>;
+  onApproveAsDraft: (submission: SellerSubmission) => Promise<void>;
+}
 
-          {grantError && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-              {grantError}
-            </div>
-          )}
-          {grantSuccess && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>{grantSuccess}</span>
-            </div>
-          )}
+export function SellerSubmissionsView({
+  submissions,
+  onUpdateStatus,
+  onApproveAsDraft,
+}: SellerSubmissionsViewProps) {
+  const [statusFilter, setStatusFilter] = useState<'all' | SellerSubmissionStatus>('all');
+  const [query, setQuery] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-          <form onSubmit={handleGrantSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="grant-uid" className="text-xs font-semibold text-[#1B1C1A]">
-                Firebase User UID *
-              </label>
-              <input
-                id="grant-uid"
-                type="text"
-                required
-                placeholder="Paste user UID from login screen or Firebase Auth"
-                value={uid}
-                onChange={(e) => setUid(e.target.value)}
-                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm font-mono text-[#1B1C1A]"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="grant-email" className="text-xs font-semibold text-[#1B1C1A]">
-                Verified Email Address *
-              </label>
-              <input
-                id="grant-email"
-                type="email"
-                required
-                placeholder="colleague@tumkurrealtors.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="grant-name" className="text-xs font-semibold text-[#1B1C1A]">
-                Executive Name *
-              </label>
-              <input
-                id="grant-name"
-                type="text"
-                required
-                placeholder="Full Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="grant-role" className="text-xs font-semibold text-[#1B1C1A]">
-                Role Clearance
-              </label>
-              <select
-                id="grant-role"
-                value={role}
-                onChange={(e) => setRole(e.target.value as 'SUPER ADMIN' | 'PROPERTY LEAD')}
-                className="h-10 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
+  const filtered = submissions.filter((s) => {
+    if (statusFilter !== 'all' && s.status !== statusFilter) return false;
+    if (query.trim()) {
+      const hay = `${s.referenceCode} ${s.ownerName} ${s.mobile} ${s.email ?? ''} ${s.taluk} ${s.locationLabel} ${s.category} ${s.expectedPrice}`.toLowerCase();
+      if (!hay.includes(query.trim().toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  const pendingCount = submissions.filter((s) => s.status === 'pending_review').length;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-widest text-[#AC2A5E]">
+            Landowner Intake · Confidential Verification Queue
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B1C1A] mt-0.5">
+            Seller Property Submissions
+          </h1>
+          <p className="text-xs text-[#45474B] mt-1">
+            All owner submissions remain private until reviewed and approved as a draft listing by an authorized administrator.
+          </p>
+        </div>
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#76777B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search ref code, owner, taluk..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="h-10 pl-9 pr-3 rounded-lg bg-[#FFFFFF] border border-[#D6D4CE] text-sm text-[#1B1C1A]"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            { id: 'all', label: `All Submissions (${submissions.length})` },
+            { id: 'pending_review', label: `Pending Review (${pendingCount})` },
+            { id: 'approved', label: 'Approved & Drafted' },
+            { id: 'rejected', label: 'Declined / Archived' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setStatusFilter(tab.id)}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+              statusFilter === tab.id
+                ? 'bg-[#0F1115] text-white'
+                : 'bg-[#FFFFFF] border border-[#E4E2DF] text-[#45474B] hover:text-[#1B1C1A]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl p-8 text-center text-sm text-[#45474B]">
+          No seller property submissions match the selected filter.
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {filtered.map((sub) => {
+            const isBusy = busyId === sub.id;
+            const statusStyle =
+              sub.status === 'approved'
+                ? 'bg-emerald-100 text-emerald-800'
+                : sub.status === 'rejected'
+                  ? 'bg-red-100 text-red-700'
+                  : 'bg-[#FFF5EE] text-[#994600] border border-[#FC8127]/40';
+
+            return (
+              <div
+                key={sub.id}
+                className="bg-[#FFFFFF] border border-[#E4E2DF] rounded-xl p-5 flex flex-col gap-4"
               >
-                <option value="PROPERTY LEAD">PROPERTY LEAD</option>
-                <option value="SUPER ADMIN">SUPER ADMIN</option>
-              </select>
-            </div>
-            <div className="sm:col-span-2 flex justify-end pt-1">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="h-10 px-5 rounded-lg bg-[#0F1115] hover:bg-[#AC2A5E] text-white text-xs font-semibold transition-colors disabled:opacity-60"
-              >
-                {submitting ? 'Activating...' : 'Grant Workspace Access'}
-              </button>
-            </div>
-          </form>
-        </section>
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                  <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono font-bold text-[#AC2A5E]">{sub.referenceCode}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-display text-base font-bold text-[#1B1C1A]">
+                        {sub.ownerName}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${statusStyle}`}>
+                        {sub.status.replace('_', ' ')}
+                      </span>
+                      <span className="text-[#76777B]">{sub.createdAt}</span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#45474B] tabular-nums">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#1B1C1A]">
+                        <Phone className="w-3.5 h-3.5 text-[#AC2A5E]" />
+                        {sub.mobile}
+                      </span>
+                      {sub.whatsapp && <span>WhatsApp: {sub.whatsapp}</span>}
+                      {sub.email && (
+                        <span className="inline-flex items-center gap-1">
+                          <Mail className="w-3.5 h-3.5 text-[#76777B]" />
+                          {sub.email}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs mt-1">
+                      <span className="px-2.5 py-1 rounded bg-[#F5F3F0] font-semibold capitalize text-[#1B1C1A]">
+                        {sub.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F5F3F0] font-medium text-[#1B1C1A]">
+                        <MapPin className="w-3.5 h-3.5 text-[#AC2A5E]" />
+                        {sub.locationLabel}
+                      </span>
+                      <span className="px-2.5 py-1 rounded bg-[#F5F3F0] font-semibold text-[#1B1C1A] tabular-nums">
+                        Size: {sub.extent}
+                      </span>
+                      <span className="px-2.5 py-1 rounded bg-[#F5F3F0] font-semibold text-[#128C7E] tabular-nums">
+                        Expected: {sub.expectedPrice} {sub.negotiable ? '(Negotiable)' : '(Fixed)'}
+                      </span>
+                    </div>
+
+                    {sub.description && (
+                      <p className="text-xs sm:text-sm text-[#1B1C1A] mt-1 leading-relaxed">
+                        {sub.description}
+                      </p>
+                    )}
+
+                    {sub.highlights.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-1">
+                        {sub.highlights.map((h) => (
+                          <span
+                            key={h}
+                            className="px-2 py-0.5 rounded bg-[#EAE8E5] text-[11px] font-medium text-[#45474B]"
+                          >
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {sub.notes && (
+                      <p className="text-xs text-[#45474B] bg-[#FBF9F6] border border-[#EFEEEB] rounded-lg px-3 py-2 mt-1">
+                        <strong>Additional Notes:</strong> {sub.notes}
+                      </p>
+                    )}
+
+                    {sub.publishedPropertyId && (
+                      <div className="text-[11px] font-semibold text-emerald-700 mt-1">
+                        Draft Listing Created: {sub.publishedPropertyId}
+                        {sub.reviewedByEmail ? ` · Reviewed by ${sub.reviewedByEmail}` : ''}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {sub.status !== 'approved' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={async () => {
+                          setBusyId(sub.id);
+                          try {
+                            await onApproveAsDraft(sub);
+                          } finally {
+                            setBusyId(null);
+                          }
+                        }}
+                        className="h-9 px-3.5 rounded-lg bg-[#0F1115] hover:bg-[#AC2A5E] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                      >
+                        <FileCheck2 className="w-3.5 h-3.5 text-[#FC8127]" />
+                        <span>{isBusy ? 'Processing...' : 'Approve & Create Draft'}</span>
+                      </button>
+                    )}
+
+                    {sub.status !== 'rejected' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={async () => {
+                          setBusyId(sub.id);
+                          try {
+                            await onUpdateStatus(sub.id, 'rejected');
+                          } finally {
+                            setBusyId(null);
+                          }
+                        }}
+                        className="h-9 px-3 rounded-lg bg-[#FFFFFF] border border-[#D6D4CE] hover:bg-red-50 hover:border-red-200 text-xs font-semibold text-[#45474B] hover:text-red-700 disabled:opacity-50"
+                      >
+                        Decline
+                      </button>
+                    )}
+
+                    {sub.status !== 'pending_review' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={async () => {
+                          setBusyId(sub.id);
+                          try {
+                            await onUpdateStatus(sub.id, 'pending_review');
+                          } finally {
+                            setBusyId(null);
+                          }
+                        }}
+                        className="h-9 px-3 rounded-lg bg-[#F5F3F0] border border-[#D6D4CE] text-xs font-semibold text-[#1B1C1A] disabled:opacity-50"
+                      >
+                        Reopen Review
+                      </button>
+                    )}
+
+                    <a
+                      href={`https://wa.me/${sub.mobile.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-9 px-3 rounded-lg bg-[#128C7E] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+
+                {sub.photoUrls && sub.photoUrls.length > 0 && (
+                  <div className="pt-2 border-t border-[#EFEEEB] flex flex-col gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#76777B]">
+                      Owner Uploaded Photographs ({sub.photoUrls.length})
+                    </span>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                      {sub.photoUrls.map((url, idx) => (
+                        <div
+                          key={`${url}-${idx}`}
+                          className="aspect-video rounded-lg overflow-hidden border border-[#E4E2DF] bg-[#F5F3F0]"
+                        >
+                          <ImageWithFallback
+                            src={url}
+                            alt={`${sub.referenceCode} photo ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );
 }
+

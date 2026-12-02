@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { CheckCircle2, X, Scale, MessageCircle } from 'lucide-react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, testConnection } from './lib/firebase.ts';
 import {
-  resolveFirebaseAuthState,
+  resolveFirebaseAdminSession,
   migrateLegacyDataIfNeeded,
   ensureDailyAutomaticBackup,
   subscribePublicPortal,
@@ -15,11 +15,12 @@ import {
   createPublicEnquiryInDb,
   createPublicSearchRequestInDb,
   createSellerSubmissionInDb,
+  updateSellerSubmissionStatusInDb,
+  approveSellerSubmissionAsDraftInDb,
   updateEnquiryInDb,
   addMandateInDb,
   saveSiteContentInDb,
   createSystemBackupSnapshot,
-  grantAdminAccessByUidInDb,
 } from './lib/firestoreDb.ts';
 import {
   INITIAL_PROPERTIES,
@@ -37,13 +38,16 @@ import { HomePage } from './components/public/HomePage.tsx';
 import { AgriculturalPage } from './components/public/AgriculturalPage.tsx';
 import { ResidentialIndustrialPage } from './components/public/ResidentialIndustrialPage.tsx';
 import { SellPropertyPage } from './components/public/SellPropertyPage.tsx';
-import { AdminLogin, type PendingAdminAuthState } from './components/admin/AdminLogin.tsx';
+import { AdminLogin } from './components/admin/AdminLogin.tsx';
 import { AdminWorkspace } from './components/admin/AdminWorkspace.tsx';
 import type {
   PublicRoute,
   Property,
+  PropertyCategory,
   SiteContent,
   Enquiry,
+  SellerSubmission,
+  SellerSubmissionStatus,
   BuyerMandate,
   AdminUser,
   AuthSession,
@@ -73,13 +77,12 @@ export default function App() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>(INITIAL_ENQUIRIES);
   const [mandates, setMandates] = useState<BuyerMandate[]>(INITIAL_MANDATES);
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(INITIAL_ADMIN_USERS);
+  const [sellerSubmissions, setSellerSubmissions] = useState<SellerSubmission[]>([]);
   const [deletedProperties, setDeletedProperties] = useState<DeletedPropertyRecord[]>([]);
   const [backups, setBackups] = useState<SystemBackupRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [pendingAuthState, setPendingAuthState] = useState<PendingAdminAuthState | null>(null);
-  const suppressNextSignOutNoticeClearRef = useRef(false);
 
   const [modalProperty, setModalProperty] = useState<Property | null>(null);
   const [modalMode, setModalMode] = useState<'details' | 'visit' | 'tour'>('details');
@@ -182,44 +185,20 @@ export default function App() {
     const unsubAuth = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser) {
         setSession(null);
-        if (suppressNextSignOutNoticeClearRef.current) {
-          suppressNextSignOutNoticeClearRef.current = false;
-        } else {
-          setPendingAuthState(null);
-        }
         setAuthReady(true);
         return;
       }
       try {
-        const resolution = await resolveFirebaseAuthState(firebaseUser);
-        if (resolution.status === 'unverified') {
-          // Keep Firebase Auth session alive so AdminLogin can resend verification and reload()
-          setSession(null);
-          setPendingAuthState({
-            type: 'unverified',
-            email: resolution.email,
-            uid: resolution.uid,
-          });
-          setAuthReady(true);
-          return;
-        }
-        if (resolution.status === 'unauthorized') {
-          setSession(null);
-          setPendingAuthState({
-            type: 'unauthorized',
-            email: resolution.email,
-            uid: resolution.uid,
-          });
-          suppressNextSignOutNoticeClearRef.current = true;
+        const resolved = await resolveFirebaseAdminSession(firebaseUser);
+        if (!resolved) {
           await signOut(auth);
+          setSession(null);
           setAuthReady(true);
           return;
         }
-
-        setPendingAuthState(null);
-        await migrateLegacyDataIfNeeded(resolution.session);
-        ensureDailyAutomaticBackup(resolution.session);
-        setSession(resolution.session);
+        await migrateLegacyDataIfNeeded(resolved);
+        ensureDailyAutomaticBackup(resolved);
+        setSession(resolved);
         if (
           typeof window !== 'undefined' &&
           window.location.pathname.replace(/\/+$/, '') === ADMIN_LOGIN_PATH
@@ -250,6 +229,7 @@ export default function App() {
         onDeletedProperties: setDeletedProperties,
         onBackups: setBackups,
         onAuditLogs: setAuditLogs,
+        onSellerSubmissions: setSellerSubmissions,
       });
     }
 
@@ -397,9 +377,11 @@ export default function App() {
   const handleSubmitPublicEnquiry = async (payload: {
     name: string;
     phone: string;
+    email?: string;
     buyerType: string;
     propertyId?: string;
     propertyTitle: string;
+    propertyCategory?: PropertyCategory;
     source: 'WhatsApp' | 'Web Form' | 'Site Visit' | 'Seller Desk';
     notes: string;
     preferredLocation?: string;
@@ -431,20 +413,24 @@ export default function App() {
   };
 
   const handleSubmitSeller = async (payload: {
+    submissionId?: string;
     ownerName: string;
     mobile: string;
     whatsapp: string;
+    email?: string;
     category: string;
     taluk: string;
     village: string;
     extent: string;
     expectedPrice: string;
     negotiable: boolean;
+    description?: string;
     highlights: string[];
     notes: string;
+    photoUrls?: string[];
   }) => {
     const data = await createSellerSubmissionInDb(payload);
-    setEnquiries((prev) => [data.enquiry, ...prev]);
+    setSellerSubmissions((prev) => [data.submission, ...prev]);
     return { referenceCode: data.referenceCode };
   };
 
@@ -554,6 +540,45 @@ export default function App() {
     notify(`Enquiry ${id} updated.`);
   };
 
+  const handleUpdateSellerSubmissionStatus = async (
+    id: string,
+    status: SellerSubmissionStatus
+  ) => {
+    if (!session) {
+      await handleLogout();
+      return;
+    }
+    await updateSellerSubmissionStatusInDb(id, status, session, adminUsers);
+    setSellerSubmissions((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, status, reviewedByEmail: session.user.email } : s))
+    );
+    notify(`Seller submission ${id} marked ${status.replace('_', ' ')}.`);
+  };
+
+  const handleApproveSellerSubmission = async (submission: SellerSubmission) => {
+    if (!session) {
+      await handleLogout();
+      return;
+    }
+    const createdProp = await approveSellerSubmissionAsDraftInDb(submission, session, adminUsers);
+    setProperties((prev) =>
+      prev.some((p) => p.id === createdProp.id) ? prev : [createdProp, ...prev]
+    );
+    setSellerSubmissions((prev) =>
+      prev.map((s) =>
+        s.id === submission.id
+          ? {
+              ...s,
+              status: 'approved',
+              publishedPropertyId: createdProp.id,
+              reviewedByEmail: session.user.email,
+            }
+          : s
+      )
+    );
+    notify(`Approved ${submission.referenceCode} as draft listing ${createdProp.code}.`);
+  };
+
   const handleAddMandate = async (payload: Omit<BuyerMandate, 'id'>) => {
     if (!session) {
       await handleLogout();
@@ -571,25 +596,6 @@ export default function App() {
     }
     const updated = await saveSiteContentInDb(siteContent, patch, session, adminUsers);
     setSiteContent(updated);
-  };
-
-  const handleGrantAdminAccess = async (payload: {
-    uid: string;
-    email: string;
-    name: string;
-    role: 'SUPER ADMIN' | 'PROPERTY LEAD';
-  }) => {
-    if (!session) {
-      await handleLogout();
-      return;
-    }
-    const granted = await grantAdminAccessByUidInDb(payload, session, adminUsers);
-    setAdminUsers((prev) =>
-      prev.some((u) => u.id === granted.id)
-        ? prev.map((u) => (u.id === granted.id ? granted : u))
-        : [...prev, granted]
-    );
-    notify(`Activated ${granted.role} access for ${granted.email}.`);
   };
 
   const openModal = (property: Property, mode: 'details' | 'visit' | 'tour' = 'details') => {
@@ -644,8 +650,6 @@ export default function App() {
       {activeRoute === 'admin-login' && (
         <AdminLogin
           siteContent={siteContent}
-          pendingAuthState={pendingAuthState}
-          onClearPendingAuth={() => setPendingAuthState(null)}
           onLoginSuccess={handleLoginSuccess}
           onBackToSite={() => handleNavigate('home')}
         />
@@ -659,6 +663,7 @@ export default function App() {
           mandates={mandates}
           siteContent={siteContent}
           adminUsers={adminUsers}
+          sellerSubmissions={sellerSubmissions}
           deletedProperties={deletedProperties}
           backups={backups}
           auditLogs={auditLogs}
@@ -669,11 +674,12 @@ export default function App() {
           onUpdateProperty={handleUpdateProperty}
           onDeleteProperty={handleDeleteProperty}
           onUpdateEnquiry={handleUpdateEnquiry}
+          onUpdateSellerSubmissionStatus={handleUpdateSellerSubmissionStatus}
+          onApproveSellerSubmission={handleApproveSellerSubmission}
           onAddMandate={handleAddMandate}
           onSaveCms={handleSaveCms}
           onCreateBackup={handleCreateBackup}
           onRestoreDeletedProperty={handleRestoreDeletedProperty}
-          onGrantAdminAccess={handleGrantAdminAccess}
           onNotify={notify}
         />
       )}
